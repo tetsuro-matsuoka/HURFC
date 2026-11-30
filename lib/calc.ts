@@ -577,3 +577,24 @@ export function niceScale(lo: number, hi: number, n = 3) {
   const dec = str.includes(".") ? str.split(".")[1].length : 0;
   return { lo: a, hi: b, ticks, dec };
 }
+
+/* ---------- 体重グラフ ---------- */
+// 縦軸：期間内の「最小値 − 1kg 〜 最大値 + 1kg」を 2kg 刻みに合わせる（幅が広いときは刻みを 2kg の倍数で広げる）
+export function weightScale(vs: number[]) {
+  const lo0 = Math.min(...vs) - 1,
+    hi0 = Math.max(...vs) + 1;
+  const step = Math.max(2, Math.ceil((hi0 - lo0) / 6 / 2) * 2);
+  const lo = Math.floor(lo0 / step) * step,
+    hi = Math.ceil(hi0 / step) * step;
+  const ticks: number[] = [];
+  for (let v = lo; v <= hi + 1e-9; v += step) ticks.push(v);
+  return { lo, hi, ticks, dec: 0 };
+}
+// 測った日の〇ポチ：点が31個以下（30日表示など）なら全部に小さな白抜きの〇、32個以上（90日・全期間など）なら出さない
+export const WEIGHT_DOTS_MAX = 31;
+// 期間平均と変化幅（最初と最新の差）
+export function weightSummary(pts: Point[]) {
+  if (!pts.length) return null;
+  const mean = pts.reduce((a, p) => a + p.v, 0) / pts.length;
+  return { mean, change: pts[pts.length - 1].v - pts[0].v };
+}

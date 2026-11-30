@@ -4,7 +4,8 @@
 // 表示幅に合わせて描き直すので、スマホでも横にはみ出しません。
 
 import { useEffect, useRef, useState } from "react";
-import { md, niceScale, type Point } from "@/lib/calc";
+import { WEIGHT_DOTS_MAX, md, niceScale, weightScale, weightSummary, type Point } from "@/lib/calc";
+import { WeightSummary } from "./LineChart";
 import { TipBox, useChartTip } from "./ChartTip";
 
 // dash：点線で描く（平均の基準線など）
@@ -28,8 +29,10 @@ type Props = {
   onPick?: (d: string) => void;
   // weekly：横軸には記録がある日（週の月曜日）だけを表示（間の日付は出さない。多いときは間引く）
   weekly?: boolean;
+  // weight：体重のグラフ（縦軸は 最小−1kg〜最大+1kg・2kg刻みの破線、〇ポチは点数で自動、上に1本目の線の期間平均・変化幅）
+  weight?: boolean;
 };
-export default function MultiLineChart({ series, h = 200, digits = 1, minRange = 1, unit = "", note, noteAny, fmt, onPick, weekly }: Props) {
+export default function MultiLineChart({ series, h = 200, digits = 1, minRange = 1, unit = "", note, noteAny, fmt, onPick, weekly, weight = false }: Props) {
   const ref = useRef<HTMLDivElement>(null);
   const tip = useChartTip(ref);
   const [w, setW] = useState(600);
@@ -57,10 +60,15 @@ export default function MultiLineChart({ series, h = 200, digits = 1, minRange =
           </span>
         ))}
       </div>
+      {/* 体重：1本目の線（自分・全体）の期間平均と変化幅 */}
+      {weight && (() => {
+        const sm = weightSummary(series[0]?.pts ?? []);
+        return sm ? <WeightSummary mean={sm.mean} change={sm.change} /> : null;
+      })()}
       {all.length < 2 || dates[0] === dates[dates.length - 1] ? (
         <div className="empty">データが2日分以上になるとグラフを表示します</div>
       ) : (
-        <Chart series={series} w={w} h={h} digits={digits} minRange={minRange} first={dates[0]} last={dates[dates.length - 1]} tip={tip} unit={unit} note={note} noteAny={noteAny} fmt={fmt} onPick={onPick} weekly={weekly} />
+        <Chart series={series} w={w} h={h} digits={digits} minRange={minRange} first={dates[0]} last={dates[dates.length - 1]} tip={tip} unit={unit} note={note} noteAny={noteAny} fmt={fmt} onPick={onPick} weekly={weekly} weight={weight} />
       )}
     </div>
   );
@@ -81,6 +89,7 @@ function Chart({
   fmt,
   onPick,
   weekly,
+  weight,
 }: {
   series: Series[];
   w: number;
@@ -96,6 +105,7 @@ function Chart({
   fmt?: (v: number) => string;
   onPick?: (d: string) => void;
   weekly?: boolean;
+  weight?: boolean;
 }) {
   const vs = series.flatMap((s) => s.pts.map((p) => p.v));
   let lo = Math.min(...vs),
@@ -107,7 +117,7 @@ function Chart({
   }
   // 少しだけ余白をとってから、キリの良い目盛りに合わせて上下を広げる
   const pad = (hi - lo) * 0.05;
-  const sc = niceScale(lo - pad, hi + pad);
+  const sc = weight ? weightScale(vs) : niceScale(lo - pad, hi + pad);
   lo = sc.lo;
   hi = sc.hi;
   const L = 40,
@@ -132,7 +142,7 @@ function Chart({
     <svg className="chart" viewBox={`0 0 ${w} ${h}`} width="100%" style={{ display: "block", height: h }}>
       {ticks.map((v, i) => (
         <g key={i}>
-          <line x1={L} x2={w - R} y1={Y(v)} y2={Y(v)} stroke="#e7e8e4" strokeWidth={1} />
+          <line x1={L} x2={w - R} y1={Y(v)} y2={Y(v)} stroke="#e7e8e4" strokeWidth={1} strokeDasharray={weight ? "3 3" : undefined} />
           <text x={L - 6} y={Y(v) + 4} textAnchor="end">
             {fmt ? fmt(v) : v.toFixed(sc.dec)}
           </text>
@@ -179,9 +189,14 @@ function Chart({
               strokeLinejoin="round"
               strokeLinecap="round"
             />
-            {s.dots
-              ? s.pts.map((p) => <circle key={p.d} cx={X(p.d)} cy={Y(p.v)} r={3.5} fill={s.color} />)
-              : !s.dash && <circle cx={X(end.d)} cy={Y(end.v)} r={3.5} fill={s.color} />}
+            {/* 体重：点線（平均）以外の線は、点が31個以下なら測った日すべてに小さな白抜きの〇、32個以上なら出さない（触った日だけ大きな〇） */}
+            {weight
+              ? !s.dash &&
+                s.pts.length <= WEIGHT_DOTS_MAX &&
+                s.pts.map((p) => <circle key={p.d} cx={X(p.d)} cy={Y(p.v)} r={2.5} fill="#ffffff" stroke={s.color} strokeWidth={1.5} />)
+              : s.dots
+                ? s.pts.map((p) => <circle key={p.d} cx={X(p.d)} cy={Y(p.v)} r={3.5} fill={s.color} />)
+                : !s.dash && <circle cx={X(end.d)} cy={Y(end.v)} r={3.5} fill={s.color} />}
           </g>
         );
       })}

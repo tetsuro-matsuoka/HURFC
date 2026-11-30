@@ -121,7 +121,7 @@ export function PlayerModal({ m, ctx, onClose }: { m: Member; ctx: Ctx; onClose:
               体重の推移
               <RangePill all={wAll} setAll={setWAll} recent="直近60日" />
             </h3>
-            <LineChart pts={weights(m, wAll ? undefined : 60)} color={THEME.body} unit="kg" note={(d) => timingText(m.daily[d])} />
+            <LineChart pts={weights(m, wAll ? undefined : 60)} color={THEME.body} unit="kg" note={(d) => timingText(m.daily[d])} weight />
           </div>
           {bodyDefs.map((def) => {
             const s = metricSeries(m, def);

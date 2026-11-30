@@ -4,7 +4,7 @@
 // 表示幅に合わせて描き直すので、スマホでも文字がつぶれません。
 
 import { useEffect, useId, useRef, useState } from "react";
-import { md, niceScale, type Point } from "@/lib/calc";
+import { WEIGHT_DOTS_MAX, fmt1, md, niceScale, weightScale, weightSummary, type Point } from "@/lib/calc";
 import { TipBox, useChartTip } from "./ChartTip";
 
 // minRange：縦軸の最小の幅（値の差が小さくても線がつぶれないように。体重比などは小さく）/ digits：縦軸の小数の桁
@@ -21,9 +21,11 @@ type Props = {
   note?: (d: string) => string;
   fmt?: (v: number) => string; // 目盛り・吹き出しの数値の表示（タイム種目は 4:50 の形など）
   onPick?: (d: string) => void; // 点をタップ（クリック）したとき
+  // weight：体重のグラフ（縦軸は 最小−1kg〜最大+1kg・2kg刻みの破線、〇ポチは点数で自動、上に期間平均・変化幅）
+  weight?: boolean;
 };
 
-export default function LineChart({ pts, h = 170, color = "var(--accent)", label = true, width, minRange = 2, digits = 1, unit = "", note, fmt, onPick }: Props) {
+export default function LineChart({ pts, h = 170, color = "var(--accent)", label = true, width, minRange = 2, digits = 1, unit = "", note, fmt, onPick, weight = false }: Props) {
   const ref = useRef<HTMLDivElement>(null);
   const tip = useChartTip(ref); // タップ／マウスで吹き出し（小さなグラフ label=false では使わない）
   const [w, setW] = useState(width ?? 600);
@@ -52,7 +54,7 @@ export default function LineChart({ pts, h = 170, color = "var(--accent)", label
   }
   // 少しだけ余白をとってから、キリの良い目盛りに合わせて上下を広げる
   const padY = (hi - lo) * 0.05;
-  const sc = niceScale(lo - padY, hi + padY);
+  const sc = weight ? weightScale(vs) : niceScale(lo - padY, hi + padY);
   lo = sc.lo;
   hi = sc.hi;
   const L = label ? 38 : 4,
@@ -70,7 +72,10 @@ export default function LineChart({ pts, h = 170, color = "var(--accent)", label
   const act = label && tip.active ? pts.find((p) => p.d === tip.active) ?? null : null;
   const fmtV = (v: number) => (Math.round(v * 10 ** Math.max(digits, 1)) / 10 ** Math.max(digits, 1)).toFixed(Math.max(digits, 1));
 
+  const sum = weight && label ? weightSummary(pts) : null;
   return (
+    <>
+    {sum && <WeightSummary mean={sum.mean} change={sum.change} />}
     <div ref={ref} style={{ width: width ? width : "100%", height: h, position: "relative" }}>
       <svg className="chart" viewBox={`0 0 ${w} ${h}`} width="100%" style={{ display: "block", height: h }}>
         <defs>
@@ -82,7 +87,7 @@ export default function LineChart({ pts, h = 170, color = "var(--accent)", label
         {label &&
           ticks.map((v, i) => (
             <g key={i}>
-              <line x1={L} x2={w - R} y1={Y(v)} y2={Y(v)} stroke="#e7e8e4" strokeWidth={1} />
+              <line x1={L} x2={w - R} y1={Y(v)} y2={Y(v)} stroke="#e7e8e4" strokeWidth={1} strokeDasharray={weight ? "3 3" : undefined} />
               <text x={L - 6} y={Y(v) + 4} textAnchor="end">
                 {fmt ? fmt(v) : v.toFixed(sc.dec)}
               </text>
@@ -100,7 +105,12 @@ export default function LineChart({ pts, h = 170, color = "var(--accent)", label
         )}
         <path d={area} fill={`url(#${gid})`} />
         <path d={path} fill="none" stroke={color} strokeWidth={label ? 2.5 : 2} strokeLinejoin="round" strokeLinecap="round" />
-        {label && <circle cx={X(last.d)} cy={Y(last.v)} r={4.5} fill={color} />}
+        {/* 〇ポチ：体重は点が31個以下なら測った日すべてに小さな白抜きの〇、32個以上なら出さない（触った日だけ大きな〇）。体重以外は最後の点だけ */}
+        {label &&
+          (weight
+            ? pts.length <= WEIGHT_DOTS_MAX &&
+              pts.map((p) => <circle key={p.d} cx={X(p.d)} cy={Y(p.v)} r={2.5} fill="#ffffff" stroke={color} strokeWidth={1.5} />)
+            : <circle cx={X(last.d)} cy={Y(last.v)} r={4.5} fill={color} />)}
         {/* 選んだ日：縦の破線と強調の点 */}
         {act && (
           <g pointerEvents="none">
@@ -121,6 +131,26 @@ export default function LineChart({ pts, h = 170, color = "var(--accent)", label
           {note?.(act.d) && <div className={`tip-n ${note(act.d) === "時間未記録" ? "none" : ""}`}>{note(act.d)}</div>}
         </TipBox>
       )}
+    </div>
+    </>
+  );
+}
+
+// 体重グラフの上：期間平均と変化幅（最初と最新の差）
+export function WeightSummary({ mean, change }: { mean: number; change: number }) {
+  return (
+    <div className="w-sum">
+      <span>
+        期間平均 <b className="num">{fmt1(mean)}</b>kg
+      </span>
+      <span>
+        変化幅{" "}
+        <b className={`num ${change > 0 ? "up" : change < 0 ? "down" : ""}`}>
+          {change > 0 ? "+" : ""}
+          {fmt1(change)}
+        </b>
+        kg
+      </span>
     </div>
   );
 }

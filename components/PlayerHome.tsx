@@ -187,7 +187,7 @@ function WeightChart({ ctx, days }: { ctx: Ctx; days: number | null }) {
     return out;
   }, [ctx.members, m, unit, days]);
   // 吹き出し：日付・自分の体重・測ったタイミング（例：練習後）
-  return <MultiLineChart series={series} h={180} unit="kg" note={(d) => timingText(m.daily[d])} />;
+  return <MultiLineChart series={series} h={180} unit="kg" note={(d) => timingText(m.daily[d])} weight />;
 }
 
 /* ---------- 詳細：出欠席率 ---------- */

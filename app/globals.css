@@ -763,3 +763,8 @@ svg.chart{touch-action:pan-y}
 .wt-toggle{flex:none;font-size:12px;font-weight:700;color:#2563a8;border:1.5px solid #b9cfe9;border-radius:999px;padding:4px 10px;background:#fff;white-space:nowrap}
 .wt-card.open .wt-toggle{background:#2563a8;color:#fff;border-color:#2563a8}
 .wt-card.open .wt-bar{margin-bottom:4px}
+/* 体重グラフの上：期間平均と変化幅 */
+.w-sum{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--sub);margin:0 0 6px}
+.w-sum b{font-size:15px;color:var(--ink);margin:0 1px}
+.w-sum b.up{color:#e8432b}
+.w-sum b.down{color:#2563a8}
