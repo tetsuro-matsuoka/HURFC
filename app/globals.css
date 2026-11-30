@@ -744,15 +744,22 @@ svg.chart{touch-action:pan-y}
 .today .tx{min-width:0}
 /* 体組成：当日の体重入力状況 */
 .wt-card{border-top:4px solid #2563a8}
-.wt-card h3{color:#1d4f86}
-.wt-count{margin-left:auto;font-size:12px;font-weight:700;color:var(--sub)}
-.wt-count b{font-size:16px;color:var(--ink)}
 .wt-l{font-size:12px;font-weight:700;margin:8px 0 6px}
 .wt-l.no{color:var(--sub)}
 .wt-l.ok{color:#2563a8}
 .wt-badges{display:flex;flex-wrap:wrap;gap:6px}
-.wt-b{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:5px 11px;font-size:13px;font-weight:700;white-space:nowrap}
+.wt-b{display:inline-flex;align-items:center;gap:5px;border-radius:999px;padding:4px 10px;font-size:12px;font-weight:700;white-space:nowrap;flex-shrink:0}
 .wt-b.no{background:#f1f2f4;color:#4a5563;border:1px solid #e2e4e8}
 .wt-b.ok{background:#e3edf8;color:#1d4f86;border:1px solid #b9cfe9}
 .wt-b.ok .num{font-size:12px;font-weight:600}
 .wt-none{font-size:12px;margin:0}
+/* 当日の体重入力状況：閉じているときは1行のバー */
+.wt-card{padding-top:10px;padding-bottom:10px}
+.wt-bar{width:100%;display:flex;align-items:center;justify-content:space-between;gap:8px;background:none;padding:2px 0;text-align:left}
+.wt-title{display:flex;flex-direction:column;gap:2px;min-width:0}
+.wt-title>b{font-size:14px;color:#1d4f86;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wt-count{font-size:12px;font-weight:700;color:var(--sub);white-space:nowrap}
+.wt-count b{font-size:14px;color:var(--ink)}
+.wt-toggle{flex:none;font-size:12px;font-weight:700;color:#2563a8;border:1.5px solid #b9cfe9;border-radius:999px;padding:4px 10px;background:#fff;white-space:nowrap}
+.wt-card.open .wt-toggle{background:#2563a8;color:#fff;border-color:#2563a8}
+.wt-card.open .wt-bar{margin-bottom:4px}
