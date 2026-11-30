@@ -81,12 +81,13 @@ export function TeamScreen({ ctx }: { ctx: Ctx }) {
   const sw = teamSummaryWeek(ps, t); // 直近で終わった週（前週）
   const weekAvg = teamTrainingAvg(ps, sw);
   const wAvg = avg(ps.map((m) => latestWeight(m)?.v ?? null));
+  const wToday = ps.filter((m) => m.daily[t]?.weight != null).length; // 今日、体重を入力した選手の数
   const bigAvg = avg(ps.map((m) => maxes(m).total));
 
   const menus: [Panel, string, string][] = [
     ["attend", "出欠席率", todayOff ? "今日はオフ（練習日ではありません）" : `今日 出席 ${todayYes}/${ps.length}名`],
     ["training", "筋トレ遂行率", `${weekShort(sw)} 平均 ${weekAvg == null ? "—" : fmt1(weekAvg)} / 10`],
-    ["body", "体組成", `平均体重 ${wAvg == null ? "—" : fmt1(wAvg) + "kg"}`],
+    ["body", "体組成", `平均体重 ${wAvg == null ? "—" : fmt1(wAvg) + "kg"}・本日入力 ${wToday}/${ps.length}名（未入力 ${ps.length - wToday}名）`],
     ["physical", "フィジカル", `Big3合計 平均 ${bigAvg == null ? "—" : fmt0(bigAvg) + "kg"}`],
   ];
 
