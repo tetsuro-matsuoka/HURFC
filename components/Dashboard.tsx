@@ -36,7 +36,6 @@ import {
   DAY_TYPES,
   attendStats,
   today,
-  trainingAvg,
   trainingMonthAvg,
   weekLabel,
   weekShort,
@@ -373,9 +372,14 @@ function TrainingMonth({ ctx, ps }: { ctx: Ctx; ps: Member[] }) {
   );
 }
 
+// 「選手ごとの週次推移」の表に出す最初の週（運用開始の週の月曜日）
+const TABLE_FROM = "2026-11-23";
+
 function TrainingPanel({ ctx, ps }: { ctx: Ctx; ps: Member[] }) {
   // コーチ画面のチーム集計は、月曜〜日曜が終わって確定した週（前週まで）だけ。進行中の今週は翌週の月曜日に反映
   const weeks = doneWeeks(8);
+  // 「選手ごとの週次推移」の表だけ：運用を始めた週（2026/11/23〜）より前の週は出さない（データはそのまま）
+  const tableWeeks = weeks.filter((w) => w >= TABLE_FROM);
   // 推移グラフの期間：直近8週 / 全期間（確定した最初の週から前週まで）
   const [all, setAll] = useState(false);
   const chartWeeks = all ? teamDoneWeeksAll(ps) : weeks;
@@ -421,19 +425,21 @@ function TrainingPanel({ ctx, ps }: { ctx: Ctx; ps: Member[] }) {
             <tbody>
               <tr>
                 <th>選手</th>
-                {weeks.map((w) => (
+                {tableWeeks.map((w) => (
                   <th className="r" key={w}>
                     {md(w)}〜
                   </th>
                 ))}
-                <th className="r">8週平均<br /><small className="muted">前週まで</small></th>
+                <th className="r">平均<br /><small className="muted">表示中の週</small></th>
               </tr>
               {ps.map((m) => {
-                const a = trainingAvg(m, 8);
+                // 平均も表に出している週だけで計算
+                const v = tableWeeks.map((w) => m.training[w]).filter((x): x is number => x != null);
+                const a = v.length ? v.reduce((p, q) => p + q, 0) / v.length : null;
                 return (
                   <tr key={m.id} className="click" onClick={() => ctx.openPlayer(m.id)}>
                     <td style={{ whiteSpace: "nowrap" }}>{m.name}</td>
-                    {weeks.map((w) => (
+                    {tableWeeks.map((w) => (
                       <td className="r num" key={w}>
                         {m.training[w] ?? <span className="muted">—</span>}
                       </td>
