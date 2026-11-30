@@ -115,18 +115,25 @@ function PlayerBodyTable({ ctx, ps }: { ctx: Ctx; ps: Member[] }) {
 }
 
 // 当日の体重入力状況：今日、体重を記録した選手（体重つき）と、まだの選手。名前をタップでその選手の詳細
+//  普段は閉じて1行のバー（見出し・人数・「本日の入力者確認 ▼」）。押すと名前の一覧が開く
 function WeightToday({ ctx, ps }: { ctx: Ctx; ps: Member[] }) {
+  const [open, setOpen] = useState(false);
   const t = today();
   const done = ps.filter((m) => m.daily[t]?.weight != null);
   const yet = ps.filter((m) => m.daily[t]?.weight == null);
   return (
-    <div className="card wt-card">
-      <h3 style={{ flexWrap: "wrap" }}>
-        当日の体重入力状況 <small>{md(t)}</small>
-        <span className="wt-count">
-          入力済 <b className="num">{done.length}</b>名 / 未入力 <b className="num">{yet.length}</b>名
+    <div className={`card wt-card ${open ? "open" : ""}`}>
+      <button className="wt-bar" onClick={() => setOpen(!open)} aria-expanded={open}>
+        <span className="wt-title">
+          <b>当日の体重入力状況（{md(t)}）</b>
+          <span className="wt-count">
+            入力済 <b className="num">{done.length}</b>名 / 未入力 <b className="num">{yet.length}</b>名
+          </span>
         </span>
-      </h3>
+        <span className="wt-toggle">{open ? "閉じる ▲" : "本日の入力者確認 ▼"}</span>
+      </button>
+      {open && (
+        <>
       <div className="wt-l no">未入力（{yet.length}名）</div>
       {yet.length ? (
         <div className="wt-badges">
@@ -151,6 +158,8 @@ function WeightToday({ ctx, ps }: { ctx: Ctx; ps: Member[] }) {
         </div>
       ) : (
         <p className="muted wt-none">まだ誰も入力していません</p>
+      )}
+        </>
       )}
     </div>
   );
