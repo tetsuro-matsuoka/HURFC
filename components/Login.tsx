@@ -69,7 +69,7 @@ export default function Login() {
     }
   };
 
-  // 並び順はサーバー側（コーチ → 選手管理で決めた順）で整えて届く
+  // 並び順はサーバー側で整えて届く：一番上に最初に登録したコーチ1人 → 現役の選手（選手管理で決めた順）。OB・ほかのコーチは出さない
   const sorted = list ?? [];
   const selected = sorted.find((m) => m.name === name);
   const needPw = selected?.role === "coach";
