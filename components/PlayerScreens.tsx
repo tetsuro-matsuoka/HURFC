@@ -33,7 +33,7 @@ import {
   fmtMetric,
   isMinSec,
 } from "@/lib/calc";
-import { saveDaily, saveErrorText, saveMetricValues, savePhysical, saveTraining } from "@/lib/data";
+import { deleteTraining, saveDaily, saveErrorText, saveMetricValues, savePhysical, saveTraining } from "@/lib/data";
 import type { AbsenceReason, Attendance, LiftKey, PhysRec, WeightTiming } from "@/lib/types";
 
 // フィジカル入力の Big3 の並び：SQ → BP → DL
@@ -47,7 +47,7 @@ export function InputScreen({ ctx }: { ctx: Ctx }) {
   const m = ctx.me;
   const t = today();
   const dailyState = m.daily[t] ? "入力済" : dayKind(t, ctx.practice) === "off" ? "オフ" : "未入力";
-  const trainingState = m.training[weekStart(t)] != null ? "入力済" : "未入力";
+  const trainingState = m.training[weekStart(t)] != null ? "入力済" : m.excused?.[weekStart(t)] ? "対象外" : "未入力";
   // フィジカルは毎日測るものではないので、今日測った記録があるときだけ「入力済」、ないときは矢印
   const physState = m.physical[t] || Object.values(m.metrics).some((r) => r[t] != null) ? "入力済" : null;
   return (
@@ -280,9 +280,26 @@ function TrainingForm({ ctx }: { ctx: Ctx }) {
   const [ws, setWs] = useState(cur);
   const [busy, setBusy] = useState(false);
   const score = m.training[ws];
+  const excused = !!m.excused?.[ws]; // その週は「対象外（怪我・体調不良）」
   // その週のメニュー（日程調整）と、そのメニュー用の評価基準（項目設定）
   const menu = ctx.weeks[ws]?.menu ?? DEFAULT_MENU;
   const criteria = ctx.settings[CRITERIA_KEY[menu]];
+
+  // 「怪我・体調不良のため対象外」の ON / OFF。ON：点数ではなく対象外として保存 / OFF：その週の記録を消して未入力に戻す
+  const toggleExcused = async () => {
+    if (busy || ctx.readOnly) return;
+    setBusy(true);
+    try {
+      if (excused) await deleteTraining(m.id, ws);
+      else await saveTraining(m.id, ws, null);
+      await ctx.reload();
+      ctx.toast(excused ? "対象外をやめました。点数を入力できます" : "この週を「対象外（怪我・体調不良）」にしました ✓");
+    } catch (e) {
+      ctx.toast(e instanceof Error && e.message.includes("その14") ? e.message : saveErrorText(e));
+    } finally {
+      setBusy(false);
+    }
+  };
 
   const pick = async (n: number) => {
     if (busy || ctx.readOnly) return;
@@ -313,15 +330,16 @@ function TrainingForm({ ctx }: { ctx: Ctx }) {
           </button>
         </div>
         <p className="muted" style={{ textAlign: "center" }}>
-          月曜〜日曜の分 ・ {score == null ? "未入力" : `記録済み：${score}`}
+          月曜〜日曜の分 ・ {excused ? "対象外（怪我・体調不良）" : score == null ? "未入力" : `記録済み：${score}`}
         </p>
         {/* コーチが「日程調整」で設定したその週の筋トレメニュー（未設定は A〜C） */}
         <div className="menu-of-week">
           この週は <b>{menuLabel(menu)}</b> です
         </div>
-        <div className="score11">
+        {/* 対象外のときは点数のボタンを使えないように（チェックを外すと戻る） */}
+        <div className={`score11 ${excused ? "off" : ""}`}>
           {Array.from({ length: 11 }, (_, n) => (
-            <button key={n} className={score === n ? "on" : ""} onClick={() => pick(n)} disabled={busy}>
+            <button key={n} className={score === n ? "on" : ""} onClick={() => pick(n)} disabled={busy || excused}>
               {n}
             </button>
           ))}
@@ -329,6 +347,13 @@ function TrainingForm({ ctx }: { ctx: Ctx }) {
         <p className="muted" style={{ textAlign: "center", marginTop: 8 }}>
           数字をタップすると、そのまま記録されます（あとから変更できます）
         </p>
+        <label className={`ex-toggle ${excused ? "on" : ""}`}>
+          <input type="checkbox" checked={excused} onChange={toggleExcused} disabled={busy} />
+          <span>
+            <b>怪我・体調不良のため対象外</b>
+            <small>この週は点数を付けず、平均・チーム平均から外します</small>
+          </span>
+        </label>
       </div>
       {criteria && (
         <div className="card">

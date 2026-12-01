@@ -43,7 +43,9 @@ import {
   menuLabel,
   trainingMonthAvg,
   weekShort,
-  summaryWeek,
+  summaryWeekOf,
+  isExcused,
+  EXCUSED_LABEL,
   recentWeeks,
   today,
   unitOf,
@@ -81,7 +83,7 @@ export function PlayerHome({ ctx }: { ctx: Ctx }) {
   // ボタンに出す概要
   const monthRate = monthAttendance(m, ymOf(t), ctx.practice).rate;
   const totalRate = attendStats(m, ctx.practice, "0000-01-01", t).rate; // トータル（全期間）
-  const sw = summaryWeek(m.training, t); // 直近で終わった週（詳細画面のサマリーと同じ週）
+  const sw = summaryWeekOf(m, t); // 直近で終わった週（詳細画面のサマリーと同じ週。対象外の週も含めて決める）
   const weekScore = m.training[sw];
   const lw = latestWeight(m),
     w30 = weightAgo(m, 30);
@@ -91,7 +93,7 @@ export function PlayerHome({ ctx }: { ctx: Ctx }) {
 
   const menus: [Panel, string, string][] = [
     ["attend", "出欠席率", `今月 ${monthRate == null ? "—" : Math.round(monthRate) + "%"}・トータル ${totalRate == null ? "—" : Math.round(totalRate) + "%"}`],
-    ["training", "筋トレ遂行率", `${weekShort(sw)} ${weekScore == null ? "未入力" : `${fmt1(weekScore)} / 10`}`],
+    ["training", "筋トレ遂行率", `${weekShort(sw)} ${weekScore != null ? `${fmt1(weekScore)} / 10` : isExcused(m, sw) ? EXCUSED_LABEL : "未入力"}`],
     ["body", "体組成", lw ? `${fmt1(lw.v)}kg${w30 ? `（30日前比 ${signed(lw.v - w30.v)}kg）` : ""}` : "体重 未入力"],
     ["physical", "フィジカル", total ? `Big3 ${fmt0(total)}kg${pos >= 0 ? `（${pos + 1}位）` : ""}` : "Big3 未測定"],
   ];
@@ -305,7 +307,8 @@ function TrainingDetail({ ctx }: { ctx: Ctx }) {
   const fmtScore = (v: number | null) => (v == null ? "—" : `${fmt1(v)} / 10`);
   // 1. 一番上のサマリー：直近で終わった週（前週の月曜〜日曜）の遂行率と、トータル平均（全期間）
   //    ホームのボタンと同じ週（summaryWeek）を使う
-  const sumWeek = summaryWeek(m.training);
+  const sumWeek = summaryWeekOf(m);
+  const sumExcused = isExcused(m, sumWeek); // その週が「対象外（怪我・体調不良）」
   const weekScore = m.training[sumWeek] ?? null;
   const totalAvg = trainingRate(m);
   const menuOf = (w: string) => ctx.weeks[w]?.menu ?? DEFAULT_MENU;
@@ -338,11 +341,15 @@ function TrainingDetail({ ctx }: { ctx: Ctx }) {
       <div className="sum2 tr2">
         <div>
           <div className="l">{weekShort(sumWeek)}</div>
-          <div className="v num">
-            {weekScore == null ? "—" : fmt1(weekScore)}
-            <small>/ 10</small>
-          </div>
-          <div className="s">メニュー {menuLabel(menuOf(sumWeek))}</div>
+          {sumExcused ? (
+            <div className="v tr-ex">対象外</div>
+          ) : (
+            <div className="v num">
+              {weekScore == null ? "—" : fmt1(weekScore)}
+              <small>/ 10</small>
+            </div>
+          )}
+          <div className="s">{sumExcused ? "怪我・体調不良" : `メニュー ${menuLabel(menuOf(sumWeek))}`}</div>
         </div>
         <div>
           <div className="l">トータル平均</div>
@@ -417,7 +424,11 @@ function TrainingDetail({ ctx }: { ctx: Ctx }) {
                   {weekShort(w)} <span className="muted">{menuOf(w)}</span>
                 </td>
                 <td className="r">
-                  <span className={`chip ${v == null ? "none" : "tr"}`}>{v == null ? "未入力" : `${fmt1(v)} / 10`}</span>
+                  {v == null && isExcused(m, w) ? (
+                    <span className="chip ex">対象外</span>
+                  ) : (
+                    <span className={`chip ${v == null ? "none" : "tr"}`}>{v == null ? "未入力" : `${fmt1(v)} / 10`}</span>
+                  )}
                 </td>
               </tr>
               </Fragment>

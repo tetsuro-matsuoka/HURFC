@@ -388,6 +388,8 @@ function TrainingPanel({ ctx, ps }: { ctx: Ctx; ps: Member[] }) {
   const teamPts = chartWeeks.map((w) => ({ d: w, v: teamTrainingAvg(ps, w) })).filter((p): p is { d: string; v: number } => p.v != null);
   const curAvg = teamTrainingAvg(ps, cur);
   const entered = ps.filter((m) => m.training[cur] != null).length;
+  // 対象外（怪我・体調不良）の選手は、チーム平均の人数にも入れない
+  const excusedN = ps.filter((m) => m.excused?.[cur]).length;
   // その週のメニュー（日程調整）に合わせた評価基準（項目設定）
   const menu = ctx.weeks[cur]?.menu ?? DEFAULT_MENU;
 
@@ -405,7 +407,7 @@ function TrainingPanel({ ctx, ps }: { ctx: Ctx; ps: Member[] }) {
               <small>/ 10</small>
             </div>
             <div className="s">
-              入力 {entered}/{ps.length}名
+              入力 {entered}/{ps.length - excusedN}名{excusedN > 0 && `・対象外 ${excusedN}名`}
             </div>
           </div>
           <h3 style={{ marginTop: 14 }}>
@@ -441,7 +443,7 @@ function TrainingPanel({ ctx, ps }: { ctx: Ctx; ps: Member[] }) {
                     <td style={{ whiteSpace: "nowrap" }}>{m.name}</td>
                     {tableWeeks.map((w) => (
                       <td className="r num" key={w}>
-                        {m.training[w] ?? <span className="muted">—</span>}
+                        {m.training[w] ?? (m.excused?.[w] ? <span className="chip ex">対象外</span> : <span className="muted">—</span>)}
                       </td>
                     ))}
                     <td className="r num">

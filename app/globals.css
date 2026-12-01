@@ -768,3 +768,13 @@ svg.chart{touch-action:pan-y}
 .w-sum b{font-size:15px;color:var(--ink);margin:0 1px}
 .w-sum b.up{color:#e8432b}
 .w-sum b.down{color:#2563a8}
+/* 筋トレ遂行率の「対象外（怪我・体調不良）」 */
+.chip.ex{background:#eef0f3;color:#5b6470;border:1px dashed #b6bcc6}
+.tr-ex{font-size:22px !important;color:#5b6470}
+.score11.off{opacity:.35}
+.ex-toggle{display:flex;align-items:center;gap:10px;margin-top:12px;padding:10px 12px;border:1.5px solid var(--line);border-radius:12px;background:#fff;cursor:pointer}
+.ex-toggle input{width:20px;height:20px;flex:none}
+.ex-toggle span{display:flex;flex-direction:column;gap:2px}
+.ex-toggle b{font-size:14px}
+.ex-toggle small{font-size:11px;color:var(--sub)}
+.ex-toggle.on{border-color:#5b6470;background:#f4f5f7}
