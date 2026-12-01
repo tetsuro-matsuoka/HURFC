@@ -60,7 +60,7 @@ type DailyRow = {
 };
 type PhysRow = { user_id: string; date: string } & PhysRec;
 type MetricRecRow = { user_id: string; metric_id: number; date: string; value: number };
-type TrainingRow = { user_id: string; week_start: string; score: number };
+type TrainingRow = { user_id: string; week_start: string; score: number; excused?: boolean | null };
 
 // 全メンバーと記録を読み込み、画面で使う形に変換する
 export async function loadAll(): Promise<Members> {
@@ -80,7 +80,10 @@ export async function loadAll(): Promise<Members> {
     fetchAll<PhysRow>("physical_records", "id,user_id,date,bench_press,squat,deadlift"),
     // 追加SQL（2026-11）が未実行でもアプリが止まらないよう、読めなければ空として扱う
     fetchAll<MetricRecRow>("metric_records", "id,user_id,metric_id,date,value").catch(() => []),
-    fetchAll<TrainingRow>("training_records", "id,user_id,week_start,score").catch(() => []),
+    // 対象外の欄（追加SQL その14）がまだ無い場合は、対象外なしで読み込む
+    fetchAll<TrainingRow>("training_records", "id,user_id,week_start,score,excused")
+      .catch(() => fetchAll<TrainingRow>("training_records", "id,user_id,week_start,score"))
+      .catch(() => []),
   ]);
   const m: Members = {};
   users.forEach(
@@ -98,6 +101,7 @@ export async function loadAll(): Promise<Members> {
         physical: {},
         metrics: {},
         training: {},
+        excused: {},
         is_ob: u.is_ob === true,
         retired_on: u.retired_on ? u.retired_on.slice(0, 10) : null,
         ob_kind: u.ob_kind === "coach" ? "coach" : "ob",
@@ -109,8 +113,11 @@ export async function loadAll(): Promise<Members> {
     if (!mm) return;
     (mm.metrics[r.metric_id] ??= {})[r.date.slice(0, 10)] = Number(r.value);
   });
+  // 対象外（怪我・体調不良）の週は点数に入れず、excused に入れる（平均・グラフ・チーム平均から自然に外れる）
   training.forEach((r) => {
-    if (m[r.user_id]) m[r.user_id].training[r.week_start] = Number(r.score);
+    if (!m[r.user_id]) return;
+    if (r.excused) m[r.user_id].excused[r.week_start] = true;
+    else m[r.user_id].training[r.week_start] = Number(r.score);
   });
   daily.forEach((r) => {
     if (m[r.user_id])
@@ -294,11 +301,26 @@ export async function saveMetricValues(userId: string, date: string, values: { m
 }
 
 // 筋トレ遂行度の保存（同じ週があれば上書き）
-export async function saveTraining(userId: string, weekStart: string, score: number) {
-  const { error } = await sb()
-    .from("training_records")
-    .upsert({ user_id: userId, week_start: weekStart, score }, { onConflict: "user_id,week_start" });
+// その週の記録を消す（「対象外」をやめて、未入力に戻すとき）
+export async function deleteTraining(userId: string, weekStart: string) {
+  const { error } = await sb().from("training_records").delete().eq("user_id", userId).eq("week_start", weekStart);
   if (error) throw error;
+}
+// score が null なら「対象外（怪我・体調不良）」として保存（点数の欄は 0 を入れておき、平均には使わない）
+export async function saveTraining(userId: string, weekStart: string, score: number | null) {
+  const excused = score == null;
+  const row = { user_id: userId, week_start: weekStart, score: score ?? 0, excused };
+  const { error } = await sb().from("training_records").upsert(row, { onConflict: "user_id,week_start" });
+  if (!error) return;
+  const noCol = error.code === "PGRST204" || error.code === "42703" || /excused/.test(error.message ?? "");
+  if (noCol && excused) throw new Error("「対象外」を保存できません。データベースの更新（追加SQL その14）が済んでいるか確認してください");
+  if (noCol) {
+    // 対象外の欄がまだ無いときは、点数だけ今までどおり保存
+    const r = await sb().from("training_records").upsert({ user_id: userId, week_start: weekStart, score }, { onConflict: "user_id,week_start" });
+    if (r.error) throw r.error;
+    return;
+  }
+  throw error;
 }
 
 // ---- 項目設定（コーチのみ。データベース側の権限でも確認）----

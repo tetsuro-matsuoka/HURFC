@@ -15,7 +15,8 @@ import {
   timingText,
   metricSeries,
   recentWeeks,
-  summaryWeek,
+  summaryWeekOf,
+  isExcused,
   weekShort,
   weekStart,
   today,
@@ -61,7 +62,7 @@ export type Ctx = {
 // フィジカルは選手画面と同じ部品（種目プルダウン・自己ベスト/最新値・推移）を、この選手の記録で表示
 export function PlayerModal({ m, ctx, onClose }: { m: Member; ctx: Ctx; onClose: () => void }) {
   const weeks = recentWeeks(8);
-  const sw = summaryWeek(m.training);
+  const sw = summaryWeekOf(m);
   // グラフの期間（見出し右の2択ピル）：体重＝直近60日 / 全期間、筋トレ遂行率＝直近8週 / 全期間
   const [wAll, setWAll] = useState(false);
   const [tAll, setTAll] = useState(false);
@@ -108,10 +109,14 @@ export function PlayerModal({ m, ctx, onClose }: { m: Member; ctx: Ctx; onClose:
           {/* 筋トレ遂行率：直近で終わった週（前週）。選手画面・ダッシュボードと同じ週 */}
           <div className="kpi c-training">
             <div className="l">筋トレ遂行率</div>
-            <div className="v num">
-              {m.training[sw] == null ? "—" : fmt1(m.training[sw])}
-              <small>/ 10</small>
-            </div>
+            {isExcused(m, sw) ? (
+              <div className="v tr-ex">対象外</div>
+            ) : (
+              <div className="v num">
+                {m.training[sw] == null ? "—" : fmt1(m.training[sw])}
+                <small>/ 10</small>
+              </div>
+            )}
             <div className="s">{weekShort(sw)}</div>
           </div>
         </div>

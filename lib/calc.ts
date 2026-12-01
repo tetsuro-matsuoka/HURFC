@@ -598,3 +598,10 @@ export function weightSummary(pts: Point[]) {
   const mean = pts.reduce((a, p) => a + p.v, 0) / pts.length;
   return { mean, change: pts[pts.length - 1].v - pts[0].v };
 }
+
+/* ---------- 筋トレ遂行率の「対象外（怪我・体調不良）」 ---------- */
+// サマリーの週を決めるとき、対象外の週も「記録がある週」として扱う（対象外なのに「未入力」の週に飛ばないように）
+export const summaryWeekOf = (m: Member, d = today()) =>
+  summaryWeek({ ...m.training, ...Object.fromEntries(Object.keys(m.excused ?? {}).map((w) => [w, -1])) }, d);
+export const isExcused = (m: Member, w: string) => !!m.excused?.[w];
+export const EXCUSED_LABEL = "対象外（怪我・体調不良）";
