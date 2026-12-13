@@ -459,7 +459,71 @@ function TrainingDetail({ ctx }: { ctx: Ctx }) {
 }
 
 /* ---------- 詳細：体組成（体重のみ） ---------- */
+// 体組成：上に自分（またはタップしたチームメイト）の体重と推移、下にチームメイトの体重一覧
 function BodyDetail({ ctx }: { ctx: Ctx }) {
+  // 表示中の選手（null＝自分）
+  const [viewId, setViewId] = useState<string | null>(null);
+  const target = viewId ? ctx.members[viewId] : null;
+  // その選手を「自分」として扱う ctx（同じ表示の部品をそのまま使う）
+  const vctx: Ctx = target ? { ...ctx, me: target } : ctx;
+  return (
+    <>
+      {target && (
+        <div className="view-other">
+          <span>
+            <b>{target.name}</b> の体重推移を表示中
+          </span>
+          <button onClick={() => setViewId(null)}>自分の体重に戻る</button>
+        </div>
+      )}
+      {/* key：選手を切り替えたら期間の選択なども最初から */}
+      <BodyView key={target?.id ?? "me"} ctx={vctx} />
+      <MatesWeight ctx={ctx} viewId={viewId} onPick={(id) => {
+        setViewId(id === viewId ? null : id);
+        if (typeof window !== "undefined") window.scrollTo({ top: 0, behavior: "smooth" });
+      }} />
+    </>
+  );
+}
+
+// チームメイトの体重一覧（自分以外の現役選手。OB・コーチは除く）：名前・FW/BK・最新体重・7日前比。タップでその選手の推移を上に表示
+function MatesWeight({ ctx, viewId, onPick }: { ctx: Ctx; viewId: string | null; onPick: (id: string) => void }) {
+  const mates = playersOf(ctx.members).filter((x) => x.id !== ctx.me.id);
+  return (
+    <div className="card">
+      <h3>
+        チームメイトの体重 <small>名前をタップで推移</small>
+      </h3>
+      {mates.length ? (
+        <div className="mate-grid">
+          {mates.map((x) => {
+            const lw = latestWeight(x),
+              w7 = weightAgo(x, 7);
+            const d = lw && w7 ? lw.v - w7.v : null;
+            const unit = unitOfPosition(x.position);
+            return (
+              <button key={x.id} className={`mate ${viewId === x.id ? "on" : ""}`} onClick={() => onPick(x.id)}>
+                <span className="mate-n">
+                  <b>{x.name}</b>
+                  {unit && <i style={{ background: UNIT_COLOR[unit] }}>{unit}</i>}
+                </span>
+                <span className="mate-v">
+                  <b className="num">{lw ? fmt1(lw.v) : "—"}</b>
+                  {lw && <small>kg</small>}
+                </span>
+                <span className={`mate-d num ${d == null ? "" : d >= 0 ? "up" : "down"}`}>{d == null ? "7日前比 —" : `7日前比 ${signed(d)}kg`}</span>
+              </button>
+            );
+          })}
+        </div>
+      ) : (
+        <div className="empty">チームメイトがいません</div>
+      )}
+    </div>
+  );
+}
+
+function BodyView({ ctx }: { ctx: Ctx }) {
   const m = ctx.me;
   // 体重の推移の期間（直近30日 / 全期間）
   const [wAll, setWAll] = useState(false);
