@@ -793,3 +793,4 @@ svg.chart{touch-action:pan-y}
 .tm-b.me{background:#fde7e3;color:#a8301c;border-color:#f3b5aa}
 .tm-none{font-size:12px;margin:0}
 .tm-all{margin:8px 0 2px;font-size:14px;font-weight:700;color:var(--ok)}
+.tm-none.ok{color:var(--ok);font-weight:700}
