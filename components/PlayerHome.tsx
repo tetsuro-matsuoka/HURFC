@@ -800,7 +800,7 @@ function TodayMissing({ ctx }: { ctx: Ctx }) {
                 体重 未入力 <b className="num">{noWeight.length}</b>名
                 {practice && (
                   <>
-                    {" "}・ 出欠 未入力 <b className="num">{noAttend.length}</b>名
+                    {" "}/ 出欠 未入力 <b className="num">{noAttend.length}</b>名
                   </>
                 )}
               </>
@@ -814,14 +814,15 @@ function TodayMissing({ ctx }: { ctx: Ctx }) {
           <p className="tm-all">全員入力済みです！</p>
         ) : (
           <>
+            {/* 体重 → 出欠席（練習日だけ）の順。どちらも名前だけ（出欠の理由などは出さない） */}
+            <div className="tm-l">本日の体重 未入力（{noWeight.length}名）</div>
+            {noWeight.length ? badges(noWeight) : <p className="tm-none ok">全員入力済みです！</p>}
             {practice && (
               <>
-                <div className="tm-l">本日の出欠 未入力（{noAttend.length}名）</div>
-                {noAttend.length ? badges(noAttend) : <p className="muted tm-none">全員入力済みです</p>}
+                <div className="tm-l">本日の出欠席 未入力（{noAttend.length}名）</div>
+                {noAttend.length ? badges(noAttend) : <p className="tm-none ok">全員入力済みです！</p>}
               </>
             )}
-            <div className="tm-l">本日の体重 未入力（{noWeight.length}名）</div>
-            {noWeight.length ? badges(noWeight) : <p className="muted tm-none">全員入力済みです</p>}
           </>
         ))}
     </div>
