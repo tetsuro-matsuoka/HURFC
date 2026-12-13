@@ -7,7 +7,7 @@ import type { ReactNode } from "react";
 import type { Session } from "@supabase/supabase-js";
 import { configOk, supabase } from "@/lib/supabase";
 import { adminCall, loadAll, loadMeta, saveWeekSetting, setPracticeDay, type Meta } from "@/lib/data";
-import { DAY_TYPES, EMPTY_PRACTICE, dayType, makePractice } from "@/lib/calc";
+import { DAY_TYPES, EMPTY_PRACTICE, dayType, dropOffAttendance, makePractice } from "@/lib/calc";
 import type { Category, DayType, Members, WeekSetting } from "@/lib/types";
 import Login from "./Login";
 import { PlayerModal, type Ctx, type View } from "./Shared";
@@ -91,7 +91,7 @@ export default function App() {
     try {
       const [mem, mt] = await Promise.all([loadAll(), loadMeta()]);
       setMeta(mt);
-      setMembers(mem);
+      setMembers(dropOffAttendance(mem, mt.practice)); // オフの日に残っている出欠は表示・集計に使わない
       setLoadErr("");
     } catch {
       setLoadErr("データを読み込めませんでした。通信状況を確認してください。");
@@ -202,6 +202,15 @@ export default function App() {
     setMeta((c) => ({ ...c, practice: makePractice([...days], c.practice.weekDays, kinds) }));
     try {
       await setPracticeDay(d, kind);
+      // 練習日を解除した（オフにした）日は、全選手のその日の出欠も消す（体重は残す）。消したあと読み直す
+      if (!kind) {
+        try {
+          await adminCall("clear_attendance", { date: d });
+        } catch {
+          toast("その日の出欠を消せませんでした（表示・集計には使いません）");
+        }
+        await reload();
+      }
     } catch {
       setMeta((c) => ({ ...c, practice: before }));
       toast(

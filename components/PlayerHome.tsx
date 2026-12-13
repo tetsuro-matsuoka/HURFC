@@ -768,62 +768,54 @@ function PhysHistory({ ctx }: { ctx: Ctx }) {
 }
 
 /* ---------- 本日の入力状況（選手どうしで声かけ用） ----------
-   現役の選手のうち、今日の体重がまだの人・（練習日なら）出欠がまだの人の名前だけ。体重の数値は出さない
-   普段は閉じて1行のバー。「未入力の選手 ▼」で名前が開く */
+   現役の選手のうち、今日まだ入力していない人の名前だけ（体重の数値・出欠の理由などは出さない）。OB・コーチは入らない
+   ・本日の入力状況（体重）… 毎日
+   ・本日の出欠入力状況 … 練習・試合・合同練習の日だけ（自分がまだ入力していなくても見られる）
+   どちらも普段は閉じた1行のバー。「未入力の選手 ▼」で名前が開く */
 function TodayMissing({ ctx }: { ctx: Ctx }) {
-  const [open, setOpen] = useState(false);
   const t = today();
   const ps = playersOf(ctx.members).filter((m) => m.joined <= t);
-  const practice = dayKind(t, ctx.practice) === "practice"; // 練習・試合・合同練習の日だけ出欠を見る
+  const practice = dayKind(t, ctx.practice) === "practice";
   const noWeight = ps.filter((m) => m.daily[t]?.weight == null);
-  const noAttend = practice ? ps.filter((m) => !m.daily[t]?.attendance) : [];
-  const allDone = noWeight.length === 0 && noAttend.length === 0;
-  const badges = (list: Member[]) => (
-    <div className="tm-badges">
-      {list.map((m) => (
-        <span key={m.id} className={`tm-b ${m.id === ctx.me.id ? "me" : ""}`}>
-          {m.name}
-        </span>
-      ))}
-    </div>
+  const noAttend = ps.filter((m) => !m.daily[t]?.attendance);
+  return (
+    <>
+      <MissingBar ctx={ctx} title="本日の入力状況" what="体重" list={noWeight} />
+      {practice && <MissingBar ctx={ctx} title="本日の出欠入力状況" what="出欠" list={noAttend} />}
+    </>
   );
+}
+
+function MissingBar({ ctx, title, what, list }: { ctx: Ctx; title: string; what: string; list: Member[] }) {
+  const [open, setOpen] = useState(false);
   return (
     <div className={`card tm-card ${open ? "open" : ""}`}>
       <button className="tm-bar" onClick={() => setOpen(!open)} aria-expanded={open}>
         <span className="tm-title">
-          <b>本日の入力状況</b>
+          <b>{title}</b>
           <span className="tm-count">
-            {allDone ? (
-              "全員入力済み"
-            ) : (
+            {list.length ? (
               <>
-                体重 未入力 <b className="num">{noWeight.length}</b>名
-                {practice && (
-                  <>
-                    {" "}/ 出欠 未入力 <b className="num">{noAttend.length}</b>名
-                  </>
-                )}
+                {what} 未入力 <b className="num">{list.length}</b>名
               </>
+            ) : (
+              `${what} 全員入力済み`
             )}
           </span>
         </span>
         <span className="tm-toggle">{open ? "閉じる ▲" : "未入力の選手 ▼"}</span>
       </button>
       {open &&
-        (allDone ? (
-          <p className="tm-all">全員入力済みです！</p>
+        (list.length ? (
+          <div className="tm-badges" style={{ marginTop: 8 }}>
+            {list.map((m) => (
+              <span key={m.id} className={`tm-b ${m.id === ctx.me.id ? "me" : ""}`}>
+                {m.name}
+              </span>
+            ))}
+          </div>
         ) : (
-          <>
-            {/* 体重 → 出欠席（練習日だけ）の順。どちらも名前だけ（出欠の理由などは出さない） */}
-            <div className="tm-l">本日の体重 未入力（{noWeight.length}名）</div>
-            {noWeight.length ? badges(noWeight) : <p className="tm-none ok">全員入力済みです！</p>}
-            {practice && (
-              <>
-                <div className="tm-l">本日の出欠席 未入力（{noAttend.length}名）</div>
-                {noAttend.length ? badges(noAttend) : <p className="tm-none ok">全員入力済みです！</p>}
-              </>
-            )}
-          </>
+          <p className="tm-all">全員入力済みです！</p>
         ))}
     </div>
   );

@@ -794,3 +794,5 @@ svg.chart{touch-action:pan-y}
 .tm-none{font-size:12px;margin:0}
 .tm-all{margin:8px 0 2px;font-size:14px;font-weight:700;color:var(--ok)}
 .tm-none.ok{color:var(--ok);font-weight:700}
+/* 体重と出欠のバーが続くときは間を詰める */
+.tm-card + .tm-card{margin-top:-4px}
