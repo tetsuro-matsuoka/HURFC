@@ -11,6 +11,7 @@ import MultiLineChart, { type Series } from "./MultiLineChart";
 import { MonthBar, avg, valueAsOf } from "./GroupStats";
 import { CriteriaButton, RangePill, TeamRanking, type Ctx } from "./Shared";
 import { PhysRadar } from "./PhysLevels";
+import { openDailyForm } from "./PlayerScreens";
 import {
   LIFTS,
   addDays,
@@ -19,6 +20,7 @@ import {
   attendStreak,
   attendTargets,
   dayKind,
+  dailyDone,
   dayType,
   fmt0,
   fmt1,
@@ -78,7 +80,12 @@ export function PlayerHome({ ctx }: { ctx: Ctx }) {
   const m = ctx.me,
     t = today(),
     rec = m.daily[t],
-    kind = dayKind(t, ctx.practice);
+    kind = dayKind(t, ctx.practice),
+    // 完了：オフの日は体重、それ以外は体重と出欠の両方（どちらかが無ければ未完了）
+    done = dailyDone(m, t, ctx.practice),
+    needAttend = kind !== "off",
+    missW = rec?.weight == null,
+    missA = needAttend && !rec?.attendance;
 
   // ボタンに出す概要
   const monthRate = monthAttendance(m, ymOf(t), ctx.practice).rate;
@@ -100,14 +107,14 @@ export function PlayerHome({ ctx }: { ctx: Ctx }) {
 
   return (
     <>
-      <div className={`today ${rec || kind === "off" ? "done" : "todo"}`}>
+      <div className={`today ${done ? "done" : "todo"}`}>
         <div className="tx">
           {kind !== "unset" && (
             <span className={`daytag ${kind}`} style={{ marginBottom: 4, background: "#fff" }}>
               {kind === "practice" ? `今日は${dayType(t, ctx.practice)}日` : "今日はオフ"}
             </span>
           )}
-          {rec ? (
+          {done && rec ? (
             <>
               <div>今日の記録は完了 ✓</div>
               <small>
@@ -119,18 +126,26 @@ export function PlayerHome({ ctx }: { ctx: Ctx }) {
             <>
               <div>今日は練習日ではありません</div>
               {/* スマホでも1行に収まるよう短く（末尾だけ次の行に落ちないように） */}
-              <small className="one-line">出欠入力は不要です（体重のみ記録可）</small>
+              <small className="one-line">体重を記録しよう（出欠入力は不要）</small>
             </>
           ) : (
             <>
               今日の記録がまだです
               <small>
-                {md(t)}（{wd(t)}） 出欠と体重を入力しよう
+                {md(t)}（{wd(t)}） {missA && missW ? "出欠と体重" : missA ? "出欠" : "体重"}を入力しよう
               </small>
             </>
           )}
         </div>
-        <button onClick={() => ctx.go("input")}>{rec ? "修正する" : "入力する"}</button>
+        {/* 押すと「記録する」の毎日の記録（出欠・体重）が開いた状態に。入力済みの項目はその値が入っている */}
+        <button
+          onClick={() => {
+            openDailyForm();
+            ctx.go("input");
+          }}
+        >
+          {done ? "修正する" : rec ? "続きを入力" : "入力する"}
+        </button>
       </div>
 
       {/* 今日の入力状況（未入力の選手だけ。体重の数値は出さない）。普段は閉じた1行 */}

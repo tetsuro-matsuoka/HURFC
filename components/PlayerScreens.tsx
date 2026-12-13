@@ -16,6 +16,7 @@ import {
   menuLabel,
   WEIGHT_TIMINGS,
   dayKind,
+  dailyDone,
   dayType,
   isLinked,
   metricBest,
@@ -40,13 +41,23 @@ import type { AbsenceReason, Attendance, LiftKey, PhysRec, WeightTiming } from "
 const LIFT_ORDER: LiftKey[] = ["squat", "bench_press", "deadlift"];
 
 /* ---------- S03 データ入力 ---------- */
+// ホームの「入力する / 修正する」から来たときは、毎日の記録（出欠・体重）を開いた状態で始める
+let dailyNext = false;
+export const openDailyForm = () => {
+  dailyNext = true;
+};
 export function InputScreen({ ctx }: { ctx: Ctx }) {
   // 最初はボタンだけ。押すと入力フォームが開き、もう一度押すと閉じる（ホームと同じ操作）
-  const [tab, setTab] = useState<"daily" | "training" | "phys" | null>(null);
+  const [tab, setTab] = useState<"daily" | "training" | "phys" | null>(() => {
+    const open = dailyNext;
+    dailyNext = false;
+    return open ? "daily" : null;
+  });
   // 今日の記録状況（右側のバッジ）
   const m = ctx.me;
   const t = today();
-  const dailyState = m.daily[t] ? "入力済" : dayKind(t, ctx.practice) === "off" ? "オフ" : "未入力";
+  // オフの日は体重、それ以外は体重と出欠の両方が入っていれば「入力済」
+  const dailyState = dailyDone(m, t, ctx.practice) ? "入力済" : "未入力";
   const trainingState = m.training[weekStart(t)] != null ? "入力済" : m.excused?.[weekStart(t)] ? "対象外" : "未入力";
   // フィジカルは毎日測るものではないので、今日測った記録があるときだけ「入力済」、ないときは矢印
   const physState = m.physical[t] || Object.values(m.metrics).some((r) => r[t] != null) ? "入力済" : null;
