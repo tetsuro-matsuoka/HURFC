@@ -790,13 +790,27 @@ function PhysHistory({ ctx }: { ctx: Ctx }) {
 function TodayMissing({ ctx }: { ctx: Ctx }) {
   const t = today();
   const ps = playersOf(ctx.members).filter((m) => m.joined <= t);
-  const practice = dayKind(t, ctx.practice) === "practice";
+  // 出欠が必要な日：練習・試合・合同練習の日と、練習日を設定していない月（オフの日だけ出欠は不要）
+  //   ※以前は「練習日」だけにしていたため、カレンダー未設定の月はこのバーが出ていなかった
+  const off = dayKind(t, ctx.practice) === "off";
   const noWeight = ps.filter((m) => m.daily[t]?.weight == null);
   const noAttend = ps.filter((m) => !m.daily[t]?.attendance);
   return (
     <>
       <MissingBar ctx={ctx} title="本日の入力状況" what="体重" list={noWeight} />
-      {practice && <MissingBar ctx={ctx} title="本日の出欠入力状況" what="出欠" list={noAttend} />}
+      {off ? (
+        // オフの日もバーは残す（開閉ボタンなし）
+        <div className="card tm-card">
+          <div className="tm-bar static">
+            <span className="tm-title">
+              <b>本日の出欠入力状況</b>
+              <span className="tm-count">今日はオフ（出欠入力不要）</span>
+            </span>
+          </div>
+        </div>
+      ) : (
+        <MissingBar ctx={ctx} title="本日の出欠入力状況" what="出欠" list={noAttend} />
+      )}
     </>
   );
 }
