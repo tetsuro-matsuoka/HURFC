@@ -133,6 +133,9 @@ export function PlayerHome({ ctx }: { ctx: Ctx }) {
         <button onClick={() => ctx.go("input")}>{rec ? "修正する" : "入力する"}</button>
       </div>
 
+      {/* 今日の入力状況（未入力の選手だけ。体重の数値は出さない）。普段は閉じた1行 */}
+      <TodayMissing ctx={ctx} />
+
       {/* コーチ画面と同じ4つのメニュー。もう一度押すと最初の表示に戻る */}
       <div className="menu4">
         {menus.map(([k, l, sub]) => (
@@ -760,6 +763,67 @@ function PhysHistory({ ctx }: { ctx: Ctx }) {
         <div className="empty">まだ記録がありません</div>
       )}
       {dates.length > 0 && <p className="muted" style={{ marginTop: 6, fontSize: 11 }}>👑 その測定日時点のチーム内トップ記録</p>}
+    </div>
+  );
+}
+
+/* ---------- 本日の入力状況（選手どうしで声かけ用） ----------
+   現役の選手のうち、今日の体重がまだの人・（練習日なら）出欠がまだの人の名前だけ。体重の数値は出さない
+   普段は閉じて1行のバー。「未入力の選手 ▼」で名前が開く */
+function TodayMissing({ ctx }: { ctx: Ctx }) {
+  const [open, setOpen] = useState(false);
+  const t = today();
+  const ps = playersOf(ctx.members).filter((m) => m.joined <= t);
+  const practice = dayKind(t, ctx.practice) === "practice"; // 練習・試合・合同練習の日だけ出欠を見る
+  const noWeight = ps.filter((m) => m.daily[t]?.weight == null);
+  const noAttend = practice ? ps.filter((m) => !m.daily[t]?.attendance) : [];
+  const allDone = noWeight.length === 0 && noAttend.length === 0;
+  const badges = (list: Member[]) => (
+    <div className="tm-badges">
+      {list.map((m) => (
+        <span key={m.id} className={`tm-b ${m.id === ctx.me.id ? "me" : ""}`}>
+          {m.name}
+        </span>
+      ))}
+    </div>
+  );
+  return (
+    <div className={`card tm-card ${open ? "open" : ""}`}>
+      <button className="tm-bar" onClick={() => setOpen(!open)} aria-expanded={open}>
+        <span className="tm-title">
+          <b>本日の入力状況</b>
+          <span className="tm-count">
+            {allDone ? (
+              "全員入力済み"
+            ) : (
+              <>
+                体重 未入力 <b className="num">{noWeight.length}</b>名
+                {practice && (
+                  <>
+                    {" "}・ 出欠 未入力 <b className="num">{noAttend.length}</b>名
+                  </>
+                )}
+              </>
+            )}
+          </span>
+        </span>
+        <span className="tm-toggle">{open ? "閉じる ▲" : "未入力の選手 ▼"}</span>
+      </button>
+      {open &&
+        (allDone ? (
+          <p className="tm-all">全員入力済みです！</p>
+        ) : (
+          <>
+            {practice && (
+              <>
+                <div className="tm-l">本日の出欠 未入力（{noAttend.length}名）</div>
+                {noAttend.length ? badges(noAttend) : <p className="muted tm-none">全員入力済みです</p>}
+              </>
+            )}
+            <div className="tm-l">本日の体重 未入力（{noWeight.length}名）</div>
+            {noWeight.length ? badges(noWeight) : <p className="muted tm-none">全員入力済みです</p>}
+          </>
+        ))}
     </div>
   );
 }
