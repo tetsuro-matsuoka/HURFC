@@ -616,3 +616,12 @@ export function dropOffAttendance(members: Members, p: Practice): Members {
   );
   return members;
 }
+
+/* ---------- 今日の記録が完了しているか ---------- */
+// オフの日：体重が入っていれば完了 / それ以外（練習日・練習日を設定していない月）：体重と出欠の両方が入っていれば完了
+export function dailyDone(m: Member, d: string, p: Practice) {
+  const r = m.daily[d];
+  const hasWeight = r?.weight != null && !isNaN(Number(r.weight));
+  const needAttend = dayKind(d, p) !== "off";
+  return hasWeight && (!needAttend || !!r?.attendance);
+}
