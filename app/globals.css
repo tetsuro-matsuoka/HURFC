@@ -778,3 +778,18 @@ svg.chart{touch-action:pan-y}
 .ex-toggle b{font-size:14px}
 .ex-toggle small{font-size:11px;color:var(--sub)}
 .ex-toggle.on{border-color:#5b6470;background:#f4f5f7}
+/* 選手ホーム：本日の入力状況（未入力の選手だけ） */
+.tm-card{padding-top:10px;padding-bottom:10px;margin-bottom:12px}
+.tm-bar{width:100%;display:flex;align-items:center;justify-content:space-between;gap:8px;background:none;padding:2px 0;text-align:left}
+.tm-title{display:flex;flex-direction:column;gap:2px;min-width:0}
+.tm-title>b{font-size:14px;color:var(--ink)}
+.tm-count{font-size:12px;font-weight:700;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tm-count b{font-size:14px;color:#e8432b}
+.tm-toggle{flex:none;font-size:12px;font-weight:700;color:var(--navy);border:1.5px solid var(--line);border-radius:999px;padding:4px 10px;background:#fff;white-space:nowrap}
+.tm-card.open .tm-toggle{background:var(--navy);color:#fff;border-color:var(--navy)}
+.tm-l{font-size:12px;font-weight:700;color:var(--sub);margin:10px 0 6px}
+.tm-badges{display:flex;flex-wrap:wrap;gap:5px}
+.tm-b{display:inline-block;white-space:nowrap;border-radius:999px;padding:3px 9px;font-size:12px;font-weight:700;background:#f1f2f4;color:#3b4250;border:1px solid #e2e4e8}
+.tm-b.me{background:#fde7e3;color:#a8301c;border-color:#f3b5aa}
+.tm-none{font-size:12px;margin:0}
+.tm-all{margin:8px 0 2px;font-size:14px;font-weight:700;color:var(--ok)}
