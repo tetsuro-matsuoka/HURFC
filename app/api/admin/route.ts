@@ -7,6 +7,7 @@
 // ・reorder : 選手の並び順の変更
 // ・category: 選手のカテゴリー（レギュラー・ベンチ・ベンチ外・未設定）の変更
 // ・ob      : 選手を引退（OB）にする / 現役に戻す
+// ・clear_attendance: 練習日を解除した日の、全選手の出欠（と欠席理由）を消す。体重は残す
 // ・ob_record: OB・コーチの記録を追加（新しい記録用メンバーを作る）・編集（名前・区分・卒業年度・ポジションと、その日の体重・測定値）
 // ・delete  : メンバー削除（その人の記録も消えます）
 // 秘密鍵（SUPABASE_SECRET_KEY）はこのサーバー側でのみ使い、ブラウザには送りません。
@@ -202,6 +203,19 @@ export async function POST(req: Request) {
             : error.message,
         );
       }
+      return json({ ok: true });
+    }
+
+    if (body.action === "clear_attendance") {
+      const date = String(body.date ?? "");
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return fail("日付が正しくありません");
+      // 出欠と欠席理由を空に（欠席理由の欄がまだ無いときは出欠だけ）
+      let r = await admin.from("daily_records").update({ attendance: null, absence_reason: null }).eq("date", date);
+      if (r.error && /absence_reason/.test(r.error.message)) r = await admin.from("daily_records").update({ attendance: null }).eq("date", date);
+      if (r.error) throw new Error(r.error.message);
+      // 体重も出欠も空になった行は消す（体重がある行は残す）
+      const d = await admin.from("daily_records").delete().eq("date", date).is("attendance", null).is("weight", null);
+      if (d.error) throw new Error(d.error.message);
       return json({ ok: true });
     }
 

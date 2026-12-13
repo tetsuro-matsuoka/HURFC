@@ -605,3 +605,14 @@ export const summaryWeekOf = (m: Member, d = today()) =>
   summaryWeek({ ...m.training, ...Object.fromEntries(Object.keys(m.excused ?? {}).map((w) => [w, -1])) }, d);
 export const isExcused = (m: Member, w: string) => !!m.excused?.[w];
 export const EXCUSED_LABEL = "対象外（怪我・体調不良）";
+
+/* ---------- オフの日の出欠は使わない ---------- */
+// 練習日を設定している月で、練習日ではない日（オフ）に残っている出欠は、表示・集計に使わない（体重はそのまま）
+export function dropOffAttendance(members: Members, p: Practice): Members {
+  Object.values(members).forEach((m) =>
+    Object.entries(m.daily).forEach(([d, r]) => {
+      if (r.attendance && dayKind(d, p) === "off") m.daily[d] = { ...r, attendance: null, absence_reason: null };
+    }),
+  );
+  return members;
+}
