@@ -848,51 +848,61 @@ function PhysHistory({ ctx }: { ctx: Ctx }) {
 
 /* ---------- 本日の入力状況（選手どうしで声かけ用） ----------
    現役の選手のうち、今日まだ入力していない人の名前だけ（体重の数値・出欠の理由などは出さない）。OB・コーチは入らない
-   ・本日の入力状況（体重）… 毎日
-   ・本日の出欠入力状況 … 練習・試合・合同練習の日だけ（自分がまだ入力していなくても見られる）
+   ・本日の体重入力状況 … 毎日
+   ・本日の出欠入力状況 … 出欠が必要な日（オフの日は「今日はオフ」だけ）
+   ・今週の筋トレ遂行率入力状況 … 今週の点数か「対象外」が無い人
    どちらも普段は閉じた1行のバー。「未入力の選手 ▼」で名前が開く */
 function TodayMissing({ ctx }: { ctx: Ctx }) {
   const t = today();
   const ps = playersOf(ctx.members).filter((m) => m.joined <= t);
   // 出欠が必要な日：練習・試合・合同練習の日と、練習日を設定していない月（オフの日だけ出欠は不要）
-  //   ※以前は「練習日」だけにしていたため、カレンダー未設定の月はこのバーが出ていなかった
   const off = dayKind(t, ctx.practice) === "off";
+  const ws = weekStart(t); // 今週（月曜〜日曜）
   const noWeight = ps.filter((m) => m.daily[t]?.weight == null);
   const noAttend = ps.filter((m) => !m.daily[t]?.attendance);
+  // 筋トレ遂行率：今週の点数か「対象外（怪我・体調不良）」があれば入力済み
+  const noTraining = ps.filter((m) => m.training[ws] == null && !m.excused?.[ws]);
   return (
     <>
-      <MissingBar ctx={ctx} title="本日の入力状況" what="体重" list={noWeight} />
+      <MissingBar ctx={ctx} theme="body" pre="本日の" word="体重" list={noWeight} />
       {off ? (
         // オフの日もバーは残す（開閉ボタンなし）
-        <div className="card tm-card">
+        <div className="card tm-card tm-attend">
           <div className="tm-bar static">
             <span className="tm-title">
-              <b>本日の出欠入力状況</b>
+              <b>
+                本日の<em>出欠</em>入力状況
+              </b>
               <span className="tm-count">今日はオフ（出欠入力不要）</span>
             </span>
           </div>
         </div>
       ) : (
-        <MissingBar ctx={ctx} title="本日の出欠入力状況" what="出欠" list={noAttend} />
+        <MissingBar ctx={ctx} theme="attend" pre="本日の" word="出欠" list={noAttend} />
       )}
+      <MissingBar ctx={ctx} theme="training" pre="今週の" word="筋トレ遂行率" list={noTraining} />
     </>
   );
 }
 
-function MissingBar({ ctx, title, what, list }: { ctx: Ctx; title: string; what: string; list: Member[] }) {
+// 入力状況のバー（体重＝青・出欠＝緑・筋トレ遂行率＝黄土）。左に色の線、キーワードを色付きの太字で
+function MissingBar({ ctx, theme, pre, word, list }: { ctx: Ctx; theme: "body" | "attend" | "training"; pre: string; word: string; list: Member[] }) {
   const [open, setOpen] = useState(false);
   return (
-    <div className={`card tm-card ${open ? "open" : ""}`}>
+    <div className={`card tm-card tm-${theme} ${open ? "open" : ""}`}>
       <button className="tm-bar" onClick={() => setOpen(!open)} aria-expanded={open}>
         <span className="tm-title">
-          <b>{title}</b>
+          <b>
+            {pre}
+            <em>{word}</em>入力状況
+          </b>
           <span className="tm-count">
             {list.length ? (
               <>
-                {what} 未入力 <b className="num">{list.length}</b>名
+                未入力 <b className="num">{list.length}</b>名
               </>
             ) : (
-              `${what} 全員入力済み`
+              "全員入力済み"
             )}
           </span>
         </span>
