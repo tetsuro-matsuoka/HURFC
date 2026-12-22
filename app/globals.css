@@ -811,3 +811,10 @@ svg.chart{touch-action:pan-y}
 .mate-d{font-size:11px;font-weight:700;color:var(--sub)}
 .mate-d.up{color:var(--ok)}
 .mate-d.down{color:var(--ng)}
+/* 体組成：体重入力状況の日付の切り替え（◀ 日付 ▶） */
+.wt-bar{cursor:pointer}
+.wt-date{display:flex;align-items:center;gap:6px;margin-top:8px;flex-wrap:wrap}
+.wt-date button{min-width:36px;height:34px;border-radius:10px;border:1.5px solid var(--line);background:#fff;color:#2563a8;font-size:13px;font-weight:700;padding:0 8px}
+.wt-date button:disabled{opacity:.3}
+.wt-date input{height:34px;border:1.5px solid var(--line);border-radius:10px;padding:0 8px;font-size:14px;background:#fff}
+.wt-date .wt-today{font-size:12px;color:#fff;background:#2563a8;border-color:#2563a8}

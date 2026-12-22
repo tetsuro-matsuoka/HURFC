@@ -13,7 +13,7 @@ import LineChart from "./LineChart";
 import MultiLineChart from "./MultiLineChart";
 import { DateBar, GroupCards, PeriodSeg, avg, groupTrend, splitGroups, valueAsOf, type GroupKey, type Period } from "./GroupStats";
 import type { Ctx } from "./Shared";
-import { fmt1, md, latestWeight, metricLatest, metricsOf, today, unitOf, weightAgo, weights, fmtMetric } from "@/lib/calc";
+import { addDays, fmt1, md, latestWeight, metricLatest, metricsOf, today, unitOf, weightAgo, weights, fmtMetric } from "@/lib/calc";
 import type { Member } from "@/lib/types";
 
 export default function BodyPanel({ ctx, ps }: { ctx: Ctx; ps: Member[] }) {
@@ -118,20 +118,41 @@ function PlayerBodyTable({ ctx, ps }: { ctx: Ctx; ps: Member[] }) {
 //  普段は閉じて1行のバー（見出し・人数・「本日の入力者確認 ▼」）。押すと名前の一覧が開く
 function WeightToday({ ctx, ps }: { ctx: Ctx; ps: Member[] }) {
   const [open, setOpen] = useState(false);
-  const t = today();
-  const done = ps.filter((m) => m.daily[t]?.weight != null);
-  const yet = ps.filter((m) => m.daily[t]?.weight == null);
+  // 見る日付（最初は今日。今日より先には進めない）
+  const [t, setT] = useState(today());
+  const isToday = t === today();
+  // その日より後に登録した選手は数えない
+  const list = ps.filter((m) => m.joined <= t);
+  const done = list.filter((m) => m.daily[t]?.weight != null);
+  const yet = list.filter((m) => m.daily[t]?.weight == null);
+  // 日付の操作でバーが開いたり閉じたりしないように、押した合図をバーに伝えない
+  const stop = (e: { stopPropagation: () => void }) => e.stopPropagation();
   return (
     <div className={`card wt-card ${open ? "open" : ""}`}>
-      <button className="wt-bar" onClick={() => setOpen(!open)} aria-expanded={open}>
+      <div className="wt-bar" role="button" tabIndex={0} onClick={() => setOpen(!open)} onKeyDown={(e) => (e.key === "Enter" || e.key === " ") && setOpen(!open)} aria-expanded={open}>
         <span className="wt-title">
-          <b>当日の体重入力状況（{md(t)}）</b>
+          <b>{isToday ? "当日の" : ""}体重入力状況（{md(t)}）</b>
           <span className="wt-count">
             入力済 <b className="num">{done.length}</b>名 / 未入力 <b className="num">{yet.length}</b>名
           </span>
         </span>
-        <span className="wt-toggle">{open ? "閉じる ▲" : "本日の入力者確認 ▼"}</span>
-      </button>
+        <span className="wt-toggle">{open ? "閉じる ▲" : isToday ? "本日の入力者確認 ▼" : "入力者確認 ▼"}</span>
+      </div>
+      {/* 日付の切り替え：◀ 日付 ▶（今日より先は選べない）。過去の日を見ているときは「今日に戻る」 */}
+      <div className="wt-date" onClick={stop}>
+        <button onClick={(e) => (stop(e), setT(addDays(t, -1)))} aria-label="前の日">
+          ◀
+        </button>
+        <input type="date" value={t} max={today()} onClick={stop} onChange={(e) => e.target.value && setT(e.target.value > today() ? today() : e.target.value)} />
+        <button onClick={(e) => (stop(e), !isToday && setT(addDays(t, 1)))} disabled={isToday} aria-label="次の日">
+          ▶
+        </button>
+        {!isToday && (
+          <button className="wt-today" onClick={(e) => (stop(e), setT(today()))}>
+            今日に戻る
+          </button>
+        )}
+      </div>
       {open && (
         <>
       <div className="wt-l no">未入力（{yet.length}名）</div>
