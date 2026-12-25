@@ -215,7 +215,7 @@ Claude がアプリのコードを GitHub に「プルリクエスト（変更�
 - 修正は、Claude などの AI エージェントに「〇〇を変えて GitHub に反映して」と頼めば、この流れで公開まで進みます。
 - データベースの構造（表）を変える修正の場合は、Supabase の SQL Editor で追加の SQL を実行する作業が必要になることがあります（その都度案内します）。
   - `schema.sql` は何度実行しても壊れないように作ってあるので、**最新の `schema.sql` を全部貼り付けて「Run」** すれば OK です（記録は消えません）。
-  - 追加分だけを実行したい場合は、`supabase/migrations/` フォルダ内の該当ファイル（例：`20261115_dashboard_items.sql`、`20261115_2_linked_metrics.sql`、`20261115_3_positions.sql`、`20261115_4_practice_days.sql`、`20261115_5_absence_reason.sql`、`20261115_6_player_category.sql`、`20261115_7_metric_show_ratio.sql`、`20261116_2_weight_timing.sql`、`20261116_3_week_settings.sql`、`20261118_10_practice_kind.sql`、`20261118_11_ob.sql`、`20261119_12_ob_kind.sql`、`20261130_13_login_list.sql`、`20261201_14_training_excused.sql` の順）を貼り付けて「Run」でも同じ結果になります。
+  - 追加分だけを実行したい場合は、`supabase/migrations/` フォルダ内の該当ファイル（例：`20261115_dashboard_items.sql`、`20261115_2_linked_metrics.sql`、`20261115_3_positions.sql`、`20261115_4_practice_days.sql`、`20261115_5_absence_reason.sql`、`20261115_6_player_category.sql`、`20261115_7_metric_show_ratio.sql`、`20261116_2_weight_timing.sql`、`20261116_3_week_settings.sql`、`20261118_10_practice_kind.sql`、`20261118_11_ob.sql`、`20261119_12_ob_kind.sql`、`20261130_13_login_list.sql`、`20261201_14_training_excused.sql`、`20261225_15_volume_records.sql` の順）を貼り付けて「Run」でも同じ結果になります。
 
 ### （参考）パソコンでファイルを直接編集したい場合
 
@@ -315,3 +315,5 @@ Claude がアプリのコードを GitHub に「プルリクエスト（変更�
 - [ ] コーチの「項目設定」の「筋トレメニュー表」に Googleスプレッドシートの URL を入れて保存すると、選手の下のメニュー「メニュー」で筋トレメニューの画面が開く（最初は今日に合う週。‹ 週 › で切り替え）
 - [ ] 1年生のメニューがある週だけ「通常 / 1年生」が出る。WARM-UP・バイク・A〜D はボタンで切り替え（入っている種類だけ）。1種目1枚のカードで、空欄の項目は出ない。種目名のリンクはタップで開く。SQ・BP・DL の「記録する」で記録する → フィジカルが開く
 - [ ] 選手の下のメニューが「ホーム / 記録する / メニュー / OB」の4つ（メニューはダンベルのアイコン・選んでいるときは赤）。『筋トレ遂行率』の中には筋トレメニューは出ない
+- [ ] 「メニュー」の SQ・BP・DL のカードの「記録する」を押すと、カードの中に「総挙上重量（kg）」の入力欄が開き、保存すると「記録済 3,000kg」になる（押すと修正・消す）。フィジカルの画面には移らず、フィジカルの記録・グラフは変わらない
+- [ ] 「メニュー」の下に「総挙上重量の推移」（SQ / BP / DL の切り替え）。横軸は記録した週の日付、記録した週だけ点が増える
