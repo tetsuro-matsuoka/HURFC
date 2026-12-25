@@ -10,7 +10,7 @@ import type { FormEvent } from "react";
 import { Sheet, type Ctx } from "./Shared";
 import SortableList from "./SortableList";
 import { PhysLevelsSettings } from "./PhysLevels";
-import { addMetric, deleteMetric, saveMetricOrder, saveSetting, updateMetric, type MetricInput } from "@/lib/data";
+import { MENU_SHEET_KEY, addMetric, deleteMetric, saveMetricOrder, saveSetting, sheetIdOf, updateMetric, type MetricInput } from "@/lib/data";
 import { CRITERIA_KEY, MENUS, MENU_TIMES, isLinked, isMinSec, isMomentum, metricsOf, unitOf, MOMENTUM_KEY, momentumDist } from "@/lib/calc";
 import type { Menu, MetricCategory, MetricDef } from "@/lib/types";
 
@@ -211,6 +211,9 @@ export function SettingsScreen({ ctx }: { ctx: Ctx }) {
       {/* フィジカル評価基準（Lv.1〜Lv.5）：選手のホームのレーダーチャートに使う */}
       <PhysLevelsSettings ctx={ctx} />
 
+      {/* 筋トレメニュー表（Googleスプレッドシート）のURL：選手の『筋トレ遂行率』に今週のメニューとして表示 */}
+      <MenuSheetSetting ctx={ctx} />
+
       <div className="card">
         <h3>筋トレ遂行率の評価基準</h3>
         <p className="muted">
@@ -288,5 +291,37 @@ export function SettingsScreen({ ctx }: { ctx: Ctx }) {
         </Sheet>
       )}
     </>
+  );
+}
+
+function MenuSheetSetting({ ctx }: { ctx: Ctx }) {
+  const [url, setUrl] = useState(ctx.settings[MENU_SHEET_KEY] ?? "");
+  const [busy, setBusy] = useState(false);
+  const save = async () => {
+    const v = url.trim();
+    if (v && !sheetIdOf(v)) return ctx.toast("GoogleスプレッドシートのURLを入れてください");
+    setBusy(true);
+    try {
+      await saveSetting(MENU_SHEET_KEY, v);
+      await ctx.reload();
+      ctx.toast(v ? "メニュー表を登録しました" : "メニュー表の登録を外しました");
+    } catch (e) {
+      ctx.toast(e instanceof Error ? e.message : "保存できませんでした");
+    } finally {
+      setBusy(false);
+    }
+  };
+  return (
+    <div className="card">
+      <h3>筋トレメニュー表</h3>
+      <p className="muted" style={{ lineHeight: 1.7 }}>
+        GoogleスプレッドシートのURLを入れると、選手の『筋トレ遂行率』に週ごとのメニューが表示されます。共有は「リンクを知っている全員（閲覧者）」にしてください。
+        週ごとのタブ（「種目マスタ」「原本」は除く）、左側＝通常・右側＝1年生のメニューとして読み込みます。
+      </p>
+      <input className="t" value={url} onChange={(e) => setUrl(e.target.value)} placeholder="https://docs.google.com/spreadsheets/d/…" inputMode="url" />
+      <button className="btn navy" disabled={busy} onClick={save}>
+        {busy ? "保存中…" : "メニュー表を保存"}
+      </button>
+    </div>
   );
 }

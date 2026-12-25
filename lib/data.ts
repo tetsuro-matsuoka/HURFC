@@ -1,6 +1,7 @@
 // データの読み書き（Supabase とのやりとりをここにまとめる）
 
 import { supabase } from "./supabase";
+import type { MenuTab, MenuWeek } from "./menuSheet";
 import type { AbsenceReason, Attendance, Category, DayType, Menu, WeekSetting, WeightTiming, MetricCategory, MetricDef, Members, PhysRec, Position, Practice, Role } from "./types";
 import { isMinSec, isMomentum, makePractice, momentumDist, pickSprint, ymd } from "./calc";
 
@@ -375,4 +376,20 @@ export async function adminCall(action: string, payload: Record<string, unknown>
   const json = (await res.json().catch(() => ({}))) as { error?: string };
   if (!res.ok) throw new Error(json.error || "処理に失敗しました");
   return json;
+}
+
+// ---- 筋トレメニュー表（Googleスプレッドシート）----
+// 項目設定で保存したURLから、スプレッドシートのIDを取り出す
+export const MENU_SHEET_KEY = "menu_sheet_url";
+export const sheetIdOf = (url: string | undefined) => /\/spreadsheets\/d\/([A-Za-z0-9_-]+)/.exec(url ?? "")?.[1] ?? null;
+// サーバー（/api/menu）経由で読み込む。gid を省くと今日に合う週
+export async function loadMenu(id: string, gid?: string): Promise<{ tabs: MenuTab[]; gid: string; week: MenuWeek }> {
+  const { data } = await sb().auth.getSession();
+  const token = data.session?.access_token;
+  const res = await fetch(`/api/menu?id=${encodeURIComponent(id)}${gid ? `&gid=${encodeURIComponent(gid)}` : ""}`, {
+    headers: token ? { Authorization: `Bearer ${token}` } : {},
+  });
+  const j = (await res.json().catch(() => ({}))) as { error?: string };
+  if (!res.ok) throw new Error(j.error || "メニュー表を読み込めませんでした");
+  return j as { tabs: MenuTab[]; gid: string; week: MenuWeek };
 }

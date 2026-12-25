@@ -42,16 +42,20 @@ const LIFT_ORDER: LiftKey[] = ["squat", "bench_press", "deadlift"];
 
 /* ---------- S03 データ入力 ---------- */
 // ホームの「入力する / 修正する」から来たときは、毎日の記録（出欠・体重）を開いた状態で始める
-let dailyNext = false;
+let nextTab: "daily" | "phys" | null = null;
 export const openDailyForm = () => {
-  dailyNext = true;
+  nextTab = "daily";
+};
+// 筋トレメニューの「記録する」（SQ・BP・DL）から来たときは、フィジカルの入力を開いた状態で始める
+export const openPhysForm = () => {
+  nextTab = "phys";
 };
 export function InputScreen({ ctx }: { ctx: Ctx }) {
   // 最初はボタンだけ。押すと入力フォームが開き、もう一度押すと閉じる（ホームと同じ操作）
   const [tab, setTab] = useState<"daily" | "training" | "phys" | null>(() => {
-    const open = dailyNext;
-    dailyNext = false;
-    return open ? "daily" : null;
+    const open = nextTab;
+    nextTab = null;
+    return open;
   });
   // 今日の記録状況（右側のバッジ）
   const m = ctx.me;
