@@ -140,7 +140,7 @@ export function StickerCard({ ctx }: { ctx: Ctx }) {
               <i style={{ width: `${prog}%` }} />
             </div>
             <div className="st-next">
-              次の「{next.title}」まで あと <b className="num">{kg(g.remainingKg)}</b> kg！
+              次のシールまで あと <b className="num">{kg(g.remainingKg)}</b> kg！
             </div>
           </>
         )}
