@@ -6,7 +6,7 @@
 import { useState } from "react";
 import type { Ctx } from "./Shared";
 import { addDays, competitionRanks, playersOf, today } from "@/lib/calc";
-import { STICKERS, countOf, fmtCount, stickerIndex } from "@/lib/stickers";
+import { RARITY_LABEL, countOf, fmtCount, getStickerProgress } from "@/lib/stickers";
 import type { Member, VolumeLift } from "@/lib/types";
 
 type Period = "all" | "week";
@@ -38,14 +38,15 @@ export function StickerCard({ ctx }: { ctx: Ctx }) {
   const [lift, setLift] = useState<VolumeLift>("SQ");
   const [book, setBook] = useState(false); // 図鑑を開いているか
   const [shine, setShine] = useState(0); // タップでキラッ
-  const list = STICKERS[lift];
   const total = totalOf(ctx.me, lift, p);
-  const i = stickerIndex(total);
-  const s = i >= 0 ? list[i] : null;
-  const next = i < 7 ? list[i + 1] : null;
-  const prog = next ? Math.min(100, (total / next.base) * 100) : 100;
+  const g = getStickerProgress(lift, total);
+  const list = g.list;
+  const s = g.current;
+  const i = s ? list.indexOf(s) : -1;
+  const next = g.next;
+  const prog = g.progressPercent;
   // 図鑑：これまでに届いたシール（累計で数える）
-  const best = stickerIndex(totalOf(ctx.me, lift, "all"));
+  const best = getStickerProgress(lift, totalOf(ctx.me, lift, "all")).unlocked.length - 1;
 
   return (
     <div className="card st-card">
@@ -65,27 +66,41 @@ export function StickerCard({ ctx }: { ctx: Ctx }) {
 
       <div className="st-row">
         {/* シール本体 */}
-        <button key={shine} className={`sticker ${s ? `lv${i + 1}` : "none"}`} onClick={() => setShine((n) => n + 1)} aria-label="シール">
-          <span className="st-title">
-            {lift} {kg(total)}kg
-          </span>
-          <span className="st-art">
-            {s?.img ? <img src={s.img} alt={s.name} /> : <span className="st-emoji">{s ? s.emoji : "？"}</span>}
-          </span>
-          <span className="st-band">{s ? s.name : "まだシールなし"}</span>
-          <span className="st-no">#{s ? s.no : `${lift}-00`}</span>
+        {/* 絵があるシールは絵そのものを1枚のシールとして表示（光る動きは同じ）。絵がないシールは絵文字で作る */}
+        <button
+          key={shine}
+          className={`sticker ${s ? `r-${s.rarity.toLowerCase()}` : "none"} ${s?.img ? "pic" : ""}`}
+          onClick={() => setShine((n) => n + 1)}
+          aria-label={s ? s.title : "まだシールなし"}
+        >
+          {s?.img ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img className="st-pic" src={s.img} alt={s.title} />
+          ) : (
+            <>
+              <span className="st-title">
+                {lift} {kg(s ? s.thresholdKg : total)}kg
+              </span>
+              <span className="st-art">
+                <span className="st-emoji">{s ? s.emoji : "？"}</span>
+              </span>
+              <span className="st-band">{s ? s.title : "まだシールなし"}</span>
+              <span className="st-no">#{s ? s.id : `${lift}-00`}</span>
+            </>
+          )}
         </button>
 
         {/* 図鑑（届いたシール） */}
         <div className="st-book">
           <button className="st-book-btn" onClick={() => setBook(!book)} aria-expanded={book}>
-            図鑑 {best + 1}/8 {book ? "▲" : "▼"}
+            図鑑 {best + 1}/{list.length} {book ? "▲" : "▼"}
           </button>
           {book && (
             <div className="st-book-grid">
               {list.map((x, k) => (
-                <span key={x.no} className={k <= best ? "got" : "yet"} title={k <= best ? x.name : "？？？"}>
-                  {k <= best ? x.emoji : "？"}
+                <span key={x.id} className={k <= best ? "got" : "yet"} title={k <= best ? x.title : "？？？"}>
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  {k <= best ? x.img ? <img src={x.img} alt={x.title} /> : x.emoji : "？"}
                 </span>
               ))}
             </div>
@@ -96,6 +111,11 @@ export function StickerCard({ ctx }: { ctx: Ctx }) {
       {/* 補足：今の重さとたとえ、1つ・2つ下のたとえ、次のシールまで */}
       <div className="st-info">
         <div className="st-total num">{kg(total)} kg</div>
+        {s && (
+          <div className={`st-rarity r-${s.rarity.toLowerCase()}`}>
+            {RARITY_LABEL[s.rarity]}・#{s.id}
+          </div>
+        )}
         {s ? (
           <>
             <div className="st-now">
@@ -120,7 +140,7 @@ export function StickerCard({ ctx }: { ctx: Ctx }) {
               <i style={{ width: `${prog}%` }} />
             </div>
             <div className="st-next">
-              次の「{next.name}」まで あと <b className="num">{kg(next.base - total)}</b> kg！
+              次の「{next.title}」まで あと <b className="num">{kg(g.remainingKg)}</b> kg！
             </div>
           </>
         )}

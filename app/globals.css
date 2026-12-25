@@ -920,3 +920,20 @@ svg.chart{touch-action:pan-y}
 .vr-name{flex:1;min-width:0;font-weight:700;overflow-wrap:anywhere}
 .vr-v{font-weight:800;white-space:nowrap}
 .vr-v small{font-size:11px;color:var(--sub);margin-left:2px}
+/* シール：絵があるときは絵そのものを1枚のシールとして表示（枠・台紙は絵の中にある） */
+.sticker.pic{padding:0;background:none;box-shadow:0 4px 14px rgba(120,80,0,.25);animation:none;aspect-ratio:213/282}
+.sticker.pic::before{display:none}
+.st-pic{position:relative;z-index:0;display:block;width:100%;height:100%;object-fit:cover;border-radius:14px}
+.sticker.r-normal::before{background:radial-gradient(circle at 30% 20%,#2f6b5a,#123a30 70%)}
+.sticker.r-rare::before{background:radial-gradient(circle at 30% 20%,#2c4f8a,#122444 70%)}
+.sticker.r-super_rare::before{background:radial-gradient(circle at 30% 20%,#7a2f8a,#2e1240 70%)}
+.sticker.r-ultra_rare::before{background:radial-gradient(circle at 30% 20%,#a8751c,#3d2406 70%)}
+.sticker.r-ultra_rare:not(.pic){background:linear-gradient(135deg,#f6d365,#fff3c4,#d4a017,#fff3c4,#f6d365);background-size:300% 300%}
+.st-rarity{display:inline-block;font-size:11px;font-weight:800;border-radius:999px;padding:1px 8px;margin:2px 0;color:#fff;background:#6b7280}
+.st-rarity.r-rare{background:#2563a8}
+.st-rarity.r-super_rare{background:#7a2f8a}
+.st-rarity.r-ultra_rare{background:linear-gradient(90deg,#d4a017,#f6d365);color:#5a3a00}
+.st-book-grid{grid-template-columns:repeat(5,1fr)}
+.st-book-grid img{width:100%;height:100%;object-fit:cover;border-radius:6px}
+.st-book-grid .got{overflow:hidden;padding:0}
+.st-book-grid span{aspect-ratio:213/282}
