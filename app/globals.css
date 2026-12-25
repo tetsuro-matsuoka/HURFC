@@ -859,3 +859,64 @@ svg.chart{touch-action:pan-y}
 .tm-vol-btns .tm-vol-save{background:#e8432b;border-color:#e8432b;color:#fff}
 .tm-vol-btns .tm-vol-del{color:var(--ng)}
 .tm-vol-note{font-size:11px;margin:6px 0 0}
+/* ===== 重さのたとえ進化カード（キラキラシール風） ===== */
+.st-card{border-top:4px solid #a96a00}
+.st-card h3{color:#7a5200}
+.st-ctl{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.st-seg{margin:0;width:auto}
+.st-seg button{padding:5px 12px;font-size:13px}
+.st-row{display:flex;gap:12px;align-items:flex-start}
+/* シール：外枠はホログラム（虹色のグラデーション）、中は濃い色の台紙 */
+.sticker{position:relative;flex:none;width:168px;aspect-ratio:5/6;border-radius:16px;padding:5px;
+  background:linear-gradient(135deg,#ff9a9e,#fad0c4,#fbc2eb,#a6c1ee,#84fab0,#f6d365,#ff9a9e);background-size:300% 300%;
+  box-shadow:0 4px 14px rgba(120,80,0,.25);display:flex;flex-direction:column;overflow:hidden;animation:st-holo 6s ease infinite;text-align:center}
+.sticker::before{content:"";position:absolute;inset:5px;border-radius:12px;background:radial-gradient(circle at 30% 20%,#3a2c6b,#1b1640 70%)}
+.sticker.lv1::before,.sticker.lv2::before{background:radial-gradient(circle at 30% 20%,#2f6b5a,#123a30 70%)}
+.sticker.lv3::before,.sticker.lv4::before{background:radial-gradient(circle at 30% 20%,#2c4f8a,#122444 70%)}
+.sticker.lv5::before,.sticker.lv6::before{background:radial-gradient(circle at 30% 20%,#7a2f8a,#2e1240 70%)}
+.sticker.lv7::before,.sticker.lv8::before{background:radial-gradient(circle at 30% 20%,#a8751c,#3d2406 70%)}
+.sticker.none{background:#d5d8de;animation:none}
+.sticker.none::before{background:#eef0f3}
+/* 光沢：ななめに光が走る（タップでもう一度） */
+.sticker::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 35%,rgba(255,255,255,.55) 48%,transparent 60%);transform:translateX(-120%);animation:st-shine .9s ease-out .1s 1}
+.sticker:hover::after{animation:st-shine .9s ease-out 1}
+.sticker>span{position:relative;z-index:1}
+.st-title{margin-top:8px;font-size:14px;font-weight:900;color:#fff;-webkit-text-stroke:0;text-shadow:0 0 2px #000,1px 1px 0 #000,-1px 1px 0 #000,1px -1px 0 #000,-1px -1px 0 #000}
+.st-art{flex:1;display:flex;align-items:center;justify-content:center}
+.st-art img{max-width:80%;max-height:80px;object-fit:contain}
+.st-emoji{font-size:62px;line-height:1;filter:drop-shadow(0 3px 4px rgba(0,0,0,.4))}
+.sticker.none .st-emoji{font-size:44px;color:#b0b5bd;filter:none}
+.sticker.none .st-title{color:#6b7280;text-shadow:none}
+.st-band{margin:0 4px 16px;padding:4px 2px;border-radius:6px;background:linear-gradient(90deg,#ffd76a,#fff3c4,#ffd76a);color:#5a3a00;font-size:13px;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sticker.none .st-band{background:#e2e4e8;color:#6b7280}
+.st-no{position:absolute !important;right:10px;bottom:6px;font-size:10px;font-weight:700;color:rgba(255,255,255,.8)}
+.sticker.none .st-no{color:#9aa0a8}
+@keyframes st-holo{0%{background-position:0% 50%}50%{background-position:100% 50%}100%{background-position:0% 50%}}
+@keyframes st-shine{to{transform:translateX(120%)}}
+@media (prefers-reduced-motion:reduce){.sticker,.sticker::after{animation:none}}
+/* 図鑑 */
+.st-book{flex:1;min-width:0}
+.st-book-btn{font-size:12px;font-weight:700;color:#7a5200;border:1.5px solid #e6d3ad;border-radius:999px;padding:4px 10px;background:#fff;white-space:nowrap}
+.st-book-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin-top:6px}
+.st-book-grid span{aspect-ratio:1;display:flex;align-items:center;justify-content:center;border-radius:8px;font-size:20px}
+.st-book-grid .got{background:linear-gradient(135deg,#fff3c4,#fbc2eb)}
+.st-book-grid .yet{background:#eef0f3;color:#b0b5bd;font-size:14px;font-weight:700}
+/* 補足 */
+.st-info{margin-top:10px}
+.st-total{font-size:24px;font-weight:900;color:var(--ink)}
+.st-now{font-size:15px;font-weight:800;color:#7a5200}
+.st-sub{font-size:12px;color:var(--sub);margin-top:2px}
+.st-bar{height:10px;background:#f1ead8;border-radius:999px;overflow:hidden;margin-top:10px}
+.st-bar i{display:block;height:100%;background:linear-gradient(90deg,#f6d365,#fda085);border-radius:999px}
+.st-next{font-size:12px;color:#7a5200;margin-top:4px}
+.st-next b{font-size:14px}
+@media(max-width:380px){.sticker{width:148px}.st-emoji{font-size:52px}}
+/* みんなの総挙上重量 */
+.vr-list{list-style:none;margin:6px 0 0;padding:0}
+.vr-list li{display:flex;align-items:center;gap:10px;padding:8px 6px;border-bottom:1px solid var(--line)}
+.vr-list li:last-child{border-bottom:none}
+.vr-list li.me{background:#fff6dc;border-radius:8px}
+.vr-pos{width:26px;text-align:center;font-weight:700;color:var(--sub)}
+.vr-name{flex:1;min-width:0;font-weight:700;overflow-wrap:anywhere}
+.vr-v{font-weight:800;white-space:nowrap}
+.vr-v small{font-size:11px;color:var(--sub);margin-left:2px}

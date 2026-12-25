@@ -11,6 +11,7 @@
 import { useEffect, useState } from "react";
 import type { Ctx } from "./Shared";
 import MultiLineChart from "./MultiLineChart";
+import { StickerCard, VolumeRanking } from "./StickerCard";
 import { MENU_SHEET_KEY, loadMenu, saveVolume, sheetIdOf } from "@/lib/data";
 import { tabDate, type MenuSide, type MenuTab, type MenuWeek } from "@/lib/menuSheet";
 import { today } from "@/lib/calc";
@@ -253,6 +254,9 @@ export function MenuScreen({ ctx }: { ctx: Ctx }) {
       <h2 className="page">筋トレメニュー</h2>
       <TrainingMenu ctx={ctx} />
       <VolumeChart ctx={ctx} />
+      {/* 一番下：重さのたとえ進化カード（シール）と、みんなの総挙上重量 */}
+      <StickerCard ctx={ctx} />
+      <VolumeRanking ctx={ctx} />
     </>
   );
 }
