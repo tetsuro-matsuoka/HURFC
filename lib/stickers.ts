@@ -24,7 +24,7 @@ type Row = [id: string, rank: number, kg: number, title: string, rarity: Rarity,
 const make = (lift: LiftType, rows: Row[]): Sticker[] =>
   rows.map(([id, rank, thresholdKg, title, rarity, short, unit, emoji, hasImg]) => ({ id, lift, rank, thresholdKg, title, rarity, short, unit, emoji, img: hasImg ? IMG(id) : null }));
 
-// ※ 実在の会社のマーク・看板が描かれた絵（BP-05 自動販売機・BP-08 コンビニ）は入れていない（絵文字で表示）。マークのない絵ができたら hasImg を true に
+// ※ 絵はすべてオリジナル（有名な作品のキャラクターや実在の会社のマークは使わない）。hasImg を false にすると絵文字で表示
 export const STICKERS: Sticker[] = [
   // スクワット (SQ): 1kg 〜 2,500,000kg
   ...make("SQ", [
@@ -45,10 +45,10 @@ export const STICKERS: Sticker[] = [
     ["BP-02", 2, 100, "お米級", "NORMAL", "お米の袋", "袋", "🌾", true],
     ["BP-03", 3, 1000, "冷蔵庫級", "NORMAL", "冷蔵庫", "台", "🧊", true],
     ["BP-04", 4, 10000, "グランドピアノ級", "NORMAL", "グランドピアノ", "台", "🎹", true],
-    ["BP-05", 5, 50000, "自動販売機級", "RARE", "自動販売機", "台", "🥤", false],
+    ["BP-05", 5, 50000, "自動販売機級", "RARE", "自動販売機", "台", "🥤", true],
     ["BP-06", 6, 150000, "プレハブ部室級", "RARE", "プレハブ部室", "棟", "🛖", true],
     ["BP-07", 7, 350000, "一軒家級", "RARE", "一軒家", "軒", "🏠", true],
-    ["BP-08", 8, 700000, "コンビニ級", "SUPER_RARE", "コンビニ", "軒", "🏪", false],
+    ["BP-08", 8, 700000, "コンビニ級", "SUPER_RARE", "コンビニ", "軒", "🏪", true],
     ["BP-09", 9, 1300000, "巨大ドームスタジアム級", "SUPER_RARE", "巨大ドームスタジアム", "棟", "🏟️", true],
     ["BP-10", 10, 2500000, "超高層電波タワー級", "ULTRA_RARE", "超高層電波タワー", "本", "🗼", true],
   ]),
