@@ -24,7 +24,7 @@ type Row = [id: string, rank: number, kg: number, title: string, rarity: Rarity,
 const make = (lift: LiftType, rows: Row[]): Sticker[] =>
   rows.map(([id, rank, thresholdKg, title, rarity, short, unit, emoji, hasImg]) => ({ id, lift, rank, thresholdKg, title, rarity, short, unit, emoji, img: hasImg ? IMG(id) : null }));
 
-// ※ 有名な作品のキャラクター・会社のマークにそっくりな絵は入れていない（絵文字で表示）。オリジナルの絵ができたら hasImg を true に
+// ※ 実在の会社のマーク・看板が描かれた絵（BP-05 自動販売機・BP-08 コンビニ）は入れていない（絵文字で表示）。マークのない絵ができたら hasImg を true に
 export const STICKERS: Sticker[] = [
   // スクワット (SQ): 1kg 〜 2,500,000kg
   ...make("SQ", [
@@ -36,8 +36,8 @@ export const STICKERS: Sticker[] = [
     ["SQ-06", 6, 150000, "大型観光バス級", "RARE", "大型観光バス", "台", "🚌", true],
     ["SQ-07", 7, 350000, "新幹線級", "RARE", "新幹線", "両", "🚅", true],
     ["SQ-08", 8, 700000, "ジャンボ旅客機級", "SUPER_RARE", "ジャンボ旅客機", "機", "✈️", true],
-    ["SQ-09", 9, 1300000, "悪魔の宇宙船級", "SUPER_RARE", "悪魔の宇宙船", "隻", "🛸", false],
-    ["SQ-10", 10, 2500000, "巨大海賊船級", "ULTRA_RARE", "巨大海賊船", "隻", "🏴‍☠️", false],
+    ["SQ-09", 9, 1300000, "超巨大コンテナ船級", "SUPER_RARE", "超巨大コンテナ船", "隻", "🚢", true],
+    ["SQ-10", 10, 2500000, "超巨大宇宙ロケット級", "ULTRA_RARE", "超巨大宇宙ロケット", "機", "🚀", true],
   ]),
   // ベンチプレス (BP): 1kg 〜 2,500,000kg
   ...make("BP", [
@@ -49,8 +49,8 @@ export const STICKERS: Sticker[] = [
     ["BP-06", 6, 150000, "プレハブ部室級", "RARE", "プレハブ部室", "棟", "🛖", true],
     ["BP-07", 7, 350000, "一軒家級", "RARE", "一軒家", "軒", "🏠", true],
     ["BP-08", 8, 700000, "コンビニ級", "SUPER_RARE", "コンビニ", "軒", "🏪", false],
-    ["BP-09", 9, 1300000, "聖なる塔級", "SUPER_RARE", "聖なる塔", "本", "🗼", false],
-    ["BP-10", 10, 2500000, "空飛ぶ島級", "ULTRA_RARE", "空飛ぶ島", "島", "🏝️", false],
+    ["BP-09", 9, 1300000, "巨大ドームスタジアム級", "SUPER_RARE", "巨大ドームスタジアム", "棟", "🏟️", true],
+    ["BP-10", 10, 2500000, "超高層電波タワー級", "ULTRA_RARE", "超高層電波タワー", "本", "🗼", true],
   ]),
   // デッドリフト (DL): 0.5kg 〜 1,250,000kg（SQ/BPの半分）
   ...make("DL", [
@@ -62,8 +62,8 @@ export const STICKERS: Sticker[] = [
     ["DL-06", 6, 75000, "シロナガスクジラ級", "RARE", "シロナガスクジラ", "頭", "🐋", true],
     ["DL-07", 7, 175000, "超巨大クラーケン級", "RARE", "超巨大クラーケン", "匹", "🦑", true],
     ["DL-08", 8, 350000, "超巨大マンモス級", "SUPER_RARE", "超巨大マンモス", "頭", "🦣", true],
-    ["DL-09", 9, 650000, "巨大キングコング級", "SUPER_RARE", "巨大ゴリラ", "頭", "🦍", false],
-    ["DL-10", 10, 1250000, "伝説の巨人級", "ULTRA_RARE", "伝説の巨人", "体", "🗿", false],
+    ["DL-09", 9, 650000, "超巨大メガロドン級", "SUPER_RARE", "超巨大メガロドン", "匹", "🦈", true],
+    ["DL-10", 10, 1250000, "伝説の巨竜級", "ULTRA_RARE", "伝説の巨竜", "頭", "🐉", true],
   ]),
 ];
 
