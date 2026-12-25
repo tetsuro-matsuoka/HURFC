@@ -37,7 +37,7 @@ import {
 } from "@/lib/calc";
 import type { Category, Menu, Member, MetricDef, Members, Practice, WeekSetting } from "@/lib/types";
 
-export type View = "home" | "input" | "team" | "settings" | "manage" | "schedule" | "ob";
+export type View = "home" | "input" | "team" | "settings" | "manage" | "schedule" | "ob" | "menu";
 
 // 画面どうしで受け渡す共通の情報
 export type Ctx = {

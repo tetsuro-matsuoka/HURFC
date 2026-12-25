@@ -17,6 +17,7 @@ import { TeamScreen } from "./Dashboard";
 import { ManageScreen } from "./ManageScreen";
 import { SettingsScreen } from "./SettingsScreen";
 import { OBScreen } from "./OBScreen";
+import { MenuScreen } from "./TrainingMenu";
 import { ScheduleScreen } from "./ScheduleScreen";
 
 const ICON = {
@@ -29,6 +30,12 @@ const ICON = {
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
       <path d="M12 5v14M5 12h14" />
       <circle cx="12" cy="12" r="10" />
+    </svg>
+  ),
+  // メニュー（ダンベル）
+  menu: (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+      <path d="M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6M6.5 12h11" />
     </svg>
   ),
   team: (
@@ -273,6 +280,7 @@ export default function App() {
     : [
         ["home", "ホーム", ICON.home],
         ["input", "記録する", ICON.edit],
+        ["menu", "メニュー", ICON.menu],
         ["ob", "OB", ICON.trophy],
       ];
 
@@ -292,6 +300,8 @@ export default function App() {
         return <ManageScreen ctx={ctx} />;
       case "ob":
         return <OBScreen ctx={ctx} />;
+      case "menu":
+        return <MenuScreen ctx={ctx} />;
     }
   })();
 

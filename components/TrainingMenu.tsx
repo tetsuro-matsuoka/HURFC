@@ -1,6 +1,6 @@
 "use client";
 
-// 選手の『筋トレ遂行率』：今週の筋トレメニュー（Googleスプレッドシートのメニュー表を読み込んで表示）
+// 選手の下のメニュー「メニュー」：筋トレメニュー（Googleスプレッドシートのメニュー表を読み込んで表示）
 //  ・週の切り替え（スプレッドシートのタブ＝週。最初は今日に合う週）
 //  ・1年生のメニューがある週だけ「通常 / 1年生」
 //  ・WARM-UP / バイク / A〜D メニューをボタンで切り替え（記録がある種類だけ）
@@ -49,7 +49,6 @@ export default function TrainingMenu({ ctx }: { ctx: Ctx }) {
   if (!id)
     return (
       <div className="card tmenu">
-        <h3>今週の筋トレメニュー</h3>
         <p className="muted">コーチが「項目設定」でメニュー表（Googleスプレッドシート）を登録すると、ここに表示されます。</p>
       </div>
     );
@@ -60,7 +59,6 @@ export default function TrainingMenu({ ctx }: { ctx: Ctx }) {
 
   return (
     <div className="card tmenu">
-      <h3>今週の筋トレメニュー</h3>
       {/* 週の切り替え：‹ 週 › */}
       {tabs.length > 0 && (
         <div className="datebar compact tm-week">
@@ -154,5 +152,15 @@ export default function TrainingMenu({ ctx }: { ctx: Ctx }) {
         </>
       )}
     </div>
+  );
+}
+
+// 下のメニューの「メニュー」で開く画面
+export function MenuScreen({ ctx }: { ctx: Ctx }) {
+  return (
+    <>
+      <h2 className="page">筋トレメニュー</h2>
+      <TrainingMenu ctx={ctx} />
+    </>
   );
 }
