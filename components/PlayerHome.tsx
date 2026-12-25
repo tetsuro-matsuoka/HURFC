@@ -11,7 +11,6 @@ import MultiLineChart, { type Series } from "./MultiLineChart";
 import { MonthBar, avg, valueAsOf } from "./GroupStats";
 import { CriteriaButton, RangePill, TeamRanking, type Ctx } from "./Shared";
 import { PhysRadar } from "./PhysLevels";
-import TrainingMenu from "./TrainingMenu";
 import { openDailyForm } from "./PlayerScreens";
 import {
   LIFTS,
@@ -166,13 +165,7 @@ export function PlayerHome({ ctx }: { ctx: Ctx }) {
       {panel && (
         <div className={`panel-${panel}`}>
           {panel === "attend" && <AttendDetail ctx={ctx} />}
-          {/* 筋トレ遂行率：上に今週の筋トレメニュー（スプレッドシートから）、その下に遂行率 */}
-          {panel === "training" && (
-            <>
-              <TrainingMenu ctx={ctx} />
-              <TrainingDetail ctx={ctx} />
-            </>
-          )}
+          {panel === "training" && <TrainingDetail ctx={ctx} />}
           {panel === "body" && <BodyDetail ctx={ctx} />}
           {/* フィジカル：一番上にフィジカルバランス（5段階評価）のレーダーチャート、その下に種目別・ランキング・測定履歴 */}
           {panel === "physical" && (
