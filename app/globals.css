@@ -846,3 +846,16 @@ svg.chart{touch-action:pan-y}
 .tm-fields dt{font-size:11px;color:var(--sub)}
 .tm-fields dd{margin:0;font-size:14px;font-weight:700}
 .tm-cmt{font-size:12px;color:#4a5563;margin:6px 0 0;line-height:1.6;white-space:pre-wrap}
+/* 筋トレメニュー：総挙上重量の記録（カードの中） */
+.tm-vol{margin-top:8px}
+.tm-vol-done{font-size:12px;font-weight:700;color:#1f8a5b;background:#e0f3ea;border:1px solid #b5dfc9;border-radius:999px;padding:4px 10px}
+.tm-vol-done b{font-size:14px;margin:0 1px}
+.tm-vol-done span{color:var(--sub);font-weight:600;margin-left:6px;text-decoration:underline}
+.tm-vol.open{background:#fff6f4;border:1px solid #f3b5aa;border-radius:10px;padding:8px 10px}
+.tm-vol label{display:flex;flex-direction:column;gap:4px;font-size:12px;font-weight:700;color:#a8301c}
+.tm-vol input.t{padding:10px;font-size:16px}
+.tm-vol-btns{display:flex;gap:6px;margin-top:8px}
+.tm-vol-btns button{flex:1;padding:8px;border-radius:10px;font-size:13px;font-weight:700;border:1.5px solid var(--line);background:#fff}
+.tm-vol-btns .tm-vol-save{background:#e8432b;border-color:#e8432b;color:#fff}
+.tm-vol-btns .tm-vol-del{color:var(--ng)}
+.tm-vol-note{font-size:11px;margin:6px 0 0}

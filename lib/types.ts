@@ -37,7 +37,8 @@ export type Member = {
   physical: Record<string, PhysRec>;
   metrics: Record<number, Record<string, number>>; // 測定項目ごとの記録 { 項目ID: { 日付: 数値 } }
   training: Record<string, number>; // 筋トレ遂行度 { 週の月曜日: 0〜10 }（対象外の週は入れない）
-  excused: Record<string, true>; // 筋トレ遂行率が「対象外（怪我・体調不良）」の週 { 週の月曜日: true }。平均には入れない
+  excused: Record<string, true>;
+  volume: Record<VolumeLift, Record<string, number>>; // 筋トレメニューの総挙上重量 { SQ/BP/DL: { 週の日付: kg } }（フィジカルとは別） // 筋トレ遂行率が「対象外（怪我・体調不良）」の週 { 週の月曜日: true }。平均には入れない
   is_ob: boolean; // OB（引退した選手）なら true。現役の集計・順位には入れない
   retired_on: string | null; // 引退した日 "YYYY-MM-DD"
   ob_kind: "ob" | "coach"; // OBタブでの区分（OB / コーチ）。is_ob のときだけ意味がある
@@ -58,6 +59,9 @@ export type MetricDef = {
   derived?: { sprintId: number; dist: number };
   sort_order: number;
 };
+
+// 筋トレメニューで総挙上重量を記録する種目
+export type VolumeLift = "SQ" | "BP" | "DL";
 
 export type Members = Record<string, Member>;
 

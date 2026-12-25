@@ -2,7 +2,7 @@
 
 import { supabase } from "./supabase";
 import type { MenuTab, MenuWeek } from "./menuSheet";
-import type { AbsenceReason, Attendance, Category, DayType, Menu, WeekSetting, WeightTiming, MetricCategory, MetricDef, Members, PhysRec, Position, Practice, Role } from "./types";
+import type { AbsenceReason, Attendance, Category, DayType, Menu, VolumeLift, WeekSetting, WeightTiming, MetricCategory, MetricDef, Members, PhysRec, Position, Practice, Role } from "./types";
 import { isMinSec, isMomentum, makePractice, momentumDist, pickSprint, ymd } from "./calc";
 
 function sb() {
@@ -61,11 +61,12 @@ type DailyRow = {
 };
 type PhysRow = { user_id: string; date: string } & PhysRec;
 type MetricRecRow = { user_id: string; metric_id: number; date: string; value: number };
+type VolumeRow = { user_id: string; week_start: string; lift: VolumeLift; total: number };
 type TrainingRow = { user_id: string; week_start: string; score: number; excused?: boolean | null };
 
 // 全メンバーと記録を読み込み、画面で使う形に変換する
 export async function loadAll(): Promise<Members> {
-  const [users, daily, physical, mrec, training] = await Promise.all([
+  const [users, daily, physical, mrec, training, volume] = await Promise.all([
     // カテゴリーの欄（追加SQL その6）がまだ無い場合は、カテゴリーなしで読み込む
     //   OB の欄（追加SQL その11）がまだ無い場合は、全員を現役として読み込む
     //   OB・コーチの区分（追加SQL その12）がまだ無い場合は、区分なしで読み込む
@@ -85,6 +86,8 @@ export async function loadAll(): Promise<Members> {
     fetchAll<TrainingRow>("training_records", "id,user_id,week_start,score,excused")
       .catch(() => fetchAll<TrainingRow>("training_records", "id,user_id,week_start,score"))
       .catch(() => []),
+    // 総挙上重量（追加SQL その15）がまだ無い場合は、空として扱う
+    fetchAll<VolumeRow>("volume_records", "id,user_id,week_start,lift,total").catch(() => []),
   ]);
   const m: Members = {};
   users.forEach(
@@ -103,6 +106,7 @@ export async function loadAll(): Promise<Members> {
         metrics: {},
         training: {},
         excused: {},
+        volume: { SQ: {}, BP: {}, DL: {} },
         is_ob: u.is_ob === true,
         retired_on: u.retired_on ? u.retired_on.slice(0, 10) : null,
         ob_kind: u.ob_kind === "coach" ? "coach" : "ob",
@@ -115,6 +119,10 @@ export async function loadAll(): Promise<Members> {
     (mm.metrics[r.metric_id] ??= {})[r.date.slice(0, 10)] = Number(r.value);
   });
   // 対象外（怪我・体調不良）の週は点数に入れず、excused に入れる（平均・グラフ・チーム平均から自然に外れる）
+  volume.forEach((r) => {
+    const mm = m[r.user_id];
+    if (mm && mm.volume[r.lift]) mm.volume[r.lift][r.week_start.slice(0, 10)] = Number(r.total);
+  });
   training.forEach((r) => {
     if (!m[r.user_id]) return;
     if (r.excused) m[r.user_id].excused[r.week_start] = true;
@@ -392,4 +400,17 @@ export async function loadMenu(id: string, gid?: string): Promise<{ tabs: MenuTa
   const j = (await res.json().catch(() => ({}))) as { error?: string };
   if (!res.ok) throw new Error(j.error || "メニュー表を読み込めませんでした");
   return j as { tabs: MenuTab[]; gid: string; week: MenuWeek };
+}
+
+// 筋トレメニューの総挙上重量を保存（total が null ならその週のその種目の記録を消す）。フィジカルとは別の表
+export async function saveVolume(userId: string, weekStart: string, lift: VolumeLift, total: number | null) {
+  const q =
+    total == null
+      ? sb().from("volume_records").delete().eq("user_id", userId).eq("week_start", weekStart).eq("lift", lift)
+      : sb().from("volume_records").upsert({ user_id: userId, week_start: weekStart, lift, total }, { onConflict: "user_id,week_start,lift" });
+  const { error } = await q;
+  if (!error) return;
+  if (error.code === "42P01" || error.code === "PGRST205" || /volume_records/.test(error.message ?? ""))
+    throw new Error("保存できません。データベースの更新（追加SQL その15：総挙上重量）が済んでいるか確認してください");
+  throw error;
 }
